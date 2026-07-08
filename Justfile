@@ -1,4 +1,4 @@
-# my_keyboard — TrackPoint (Sprintek SK6707 over PS/2) ported into Miryoku
+# TrackPoint (Sprintek SK6707 over PS/2) ported into Miryoku
 # for a Holykeebs crkbd/rev1.
 #
 # Layout:
@@ -32,32 +32,32 @@ default: build
 # line, so the directory needs to physically exist under qmk_firmware/users/
 # too, not just in the overlay.
 setup:
-    mkdir -p {{qmk_dir}}/users
-    [ -L {{qmk_dir}}/users/manna-harbour_miryoku ] || ln -s {{userspace}}/users/manna-harbour_miryoku {{qmk_dir}}/users/manna-harbour_miryoku
+    mkdir -p {{ qmk_dir }}/users
+    [ -L {{ qmk_dir }}/users/manna-harbour_miryoku ] || ln -s {{ userspace }}/users/manna-harbour_miryoku {{ qmk_dir }}/users/manna-harbour_miryoku
 
 # Compile the firmware. Produces {{uf2}} in both qmk_firmware/ and
 # miryoku-userspace/.
 build: setup
-    cd {{qmk_dir}} && QMK_USERSPACE={{userspace}} command make {{target}}
+    cd {{ qmk_dir }} && QMK_USERSPACE={{ userspace }} command make {{ target }}
 
 # Build, then flash. Put ONE half into bootloader mode (reset button, or
 # double-tap for boards wired that way) before running this -- it waits for
 # the RPI-RP2 drive to appear, copies the firmware, then waits again so you
 # can do the second half.
 flash: setup
-    cd {{qmk_dir}} && QMK_USERSPACE={{userspace}} command make {{target}}:flash
+    cd {{ qmk_dir }} && QMK_USERSPACE={{ userspace }} command make {{ target }}:flash
 
 clean:
-    cd {{qmk_dir}} && QMK_USERSPACE={{userspace}} command make clean
-    rm -f {{qmk_dir}}/{{uf2}} {{userspace}}/{{uf2}}
+    cd {{ qmk_dir }} && QMK_USERSPACE={{ userspace }} command make clean
+    rm -f {{ qmk_dir }}/{{ uf2 }} {{ userspace }}/{{ uf2 }}
 
 # Remove the setup symlink (leaves miryoku-userspace/qmk_firmware untouched).
 teardown:
-    rm -f {{qmk_dir}}/users/manna-harbour_miryoku
+    rm -f {{ qmk_dir }}/users/manna-harbour_miryoku
 
 # Render the layout diagram from miryoku-keymap.yaml into .svg and .png
 # using keymap-drawer (installed in .venv-keymap-drawer/). The PNG step
 # needs rsvg-convert (librsvg) on PATH.
 docs:
-    {{keymap_bin}} draw {{keymap_yaml}} > {{keymap_svg}}
-    rsvg-convert -z 2 {{keymap_svg}} -o {{keymap_png}}
+    {{ keymap_bin }} draw {{ keymap_yaml }} > {{ keymap_svg }}
+    rsvg-convert -z 2 {{ keymap_svg }} -o {{ keymap_png }}

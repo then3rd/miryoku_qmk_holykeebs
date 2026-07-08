@@ -1,5 +1,3 @@
-# my_keyboard
-
 Trackpoint (Sprintek SK6707, PS/2) ported into Miryoku for a Holykeebs
 crkbd/rev1. See [README.md](README.md) for layout, build, and flash
 instructions (`just build` / `just flash`).

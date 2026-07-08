@@ -1,5 +1,3 @@
-# my_keyboard
-
 Holykeebs Corne Choc (crkbd/rev1) split keyboard running Miryoku, with the
 Holykeebs TrackPoint module (Sprintek SK6707, PS/2, mounted on the right half)
 ported in so it drives real cursor motion through Miryoku's existing
