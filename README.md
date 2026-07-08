@@ -5,15 +5,16 @@ ported in so it drives real cursor motion through Miryoku's existing
 
 ## Layout
 
-- **`qmk_firmware/`** — Holykeebs' QMK fork. This is the actual build tree;
-  everything is built from here.
-- **`miryoku_qmk/`** — upstream Miryoku snapshot. `users/manna-harbour_miryoku/`
-  in here is the source of truth for the userspace, including the trackpoint
-  port (`pointing.c`) — edit it here.
+- **`qmk_firmware/`** — Holykeebs' QMK fork; the actual build tree. **Not
+  tracked in this repo** — `just deps` clones it and checks out the exact
+  commit pinned in the `Justfile` (`qmk_rev`), so a fresh checkout builds
+  reproducibly with no manual clone step. Delete the directory and the next
+  build re-fetches it.
 - **`miryoku-userspace/`** — a [QMK External Userspace](https://docs.qmk.fm/newbs_external_userspace)
-  overlay used to actually build against `qmk_firmware`. It mirrors
-  `users/manna-harbour_miryoku` from `miryoku_qmk/` and adds the bits an
-  external overlay needs that don't belong in the userspace itself:
+  overlay, tracked in this repo, that is built against `qmk_firmware`. This is
+  the **source of truth** for the userspace, including the trackpoint port
+  (`pointing.c`) and OLED code (`oled.c`) — edit it here. It also carries the
+  bits an external overlay needs that don't belong in the userspace itself:
   - `qmk.json` — registers this directory as a valid overlay
     (`userspace_version` + a `build_targets` entry; QMK's schema requires
     hyphen-free keymap names in `build_targets`, so it points at the
@@ -30,13 +31,19 @@ ported in so it drives real cursor motion through Miryoku's existing
 
 ## Building / flashing
 
-Requires [`just`](https://just.systems/).
+Requires [`just`](https://just.systems/) and `git`.
 
 ```
 just build          # compile only
 just flash          # compile, then wait for the RP2040 bootloader and flash
 just clean
 ```
+
+The very first `just build` on a fresh checkout runs `just deps`
+automatically: it clones the pinned Holykeebs `qmk_firmware` into
+`qmk_firmware/` and initializes its submodules (ChibiOS, etc.). That first
+run needs network access and takes a while; subsequent builds are offline and
+fast. Nothing else needs to be cloned by hand.
 
 **USB goes into the right half.** The firmware pins the master to the right
 (trackpoint) half via `MASTER_RIGHT`, matching Holykeebs' own convention —
@@ -63,14 +70,21 @@ command, it keeps waiting between halves.
 
 ### First-time setup
 
-`just build`/`just flash` both depend on a `setup` step that symlinks
-`qmk_firmware/users/manna-harbour_miryoku` → the overlay's copy. This is
-needed because GNU Make's `include` directive doesn't consult `VPATH` for
-missing files, and Miryoku's own `rules.mk` does
-`include users/manna-harbour_miryoku/custom_rules.mk` as a path relative to
-the QMK root rather than to itself — so that directory has to physically
-exist under `qmk_firmware/users/` even when building from an external
-overlay. `just teardown` removes the symlink.
+`just build`/`just flash` both depend on `setup`, which itself depends on
+`deps`:
+
+- **`deps`** clones the pinned `qmk_firmware` (see above) if it's missing,
+  checks out the pinned commit, and runs `git submodule update --init
+  --recursive`. Idempotent — safe to re-run.
+- **`setup`** symlinks `qmk_firmware/users/manna-harbour_miryoku` → the
+  overlay's copy. This is needed because GNU Make's `include` directive
+  doesn't consult `VPATH` for missing files, and Miryoku's own `rules.mk`
+  does `include users/manna-harbour_miryoku/custom_rules.mk` as a path
+  relative to the QMK root rather than to itself — so that directory has to
+  physically exist under `qmk_firmware/users/` even when building from an
+  external overlay. The link is (re)pointed on every `setup` with `ln -sfn`,
+  so it self-heals if the repo is moved or renamed. `just teardown` removes
+  it.
 
 ## What was ported
 
@@ -91,8 +105,8 @@ overlay. `just teardown` removes the symlink.
   `users/holykeebs/rules.mk`, which isn't in play when building Miryoku).
 
 The following were necessary compatibility fixes, unrelated to the
-trackpoint feature itself — `miryoku_qmk` is a years-old snapshot being
-built against a current QMK tree:
+trackpoint feature itself — the Miryoku userspace is a years-old snapshot
+being built against a current QMK tree:
 
 - **`manna-harbour_miryoku.c`** — `key_overrides` changed from a pointer
   cast to a real array (`ARRAY_SIZE` in modern QMK's introspection code

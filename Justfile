@@ -2,17 +2,24 @@
 # for a Holykeebs crkbd/rev1.
 #
 # Layout:
-#   qmk_firmware/       Holykeebs QMK fork (the actual build tree)
-#   miryoku_qmk/         upstream Miryoku snapshot (users/manna-harbour_miryoku
-#                        source of truth -- edit the trackpoint port here)
-#   miryoku-userspace/   QMK External Userspace overlay used to build it:
-#                        mirrors users/manna-harbour_miryoku from miryoku_qmk,
-#                        plus the crkbd/rev1 keymap glue (LAYOUT_miryoku) and
-#                        qmk.json needed to register as a valid overlay.
+#   qmk_firmware/       Holykeebs QMK fork (the actual build tree). NOT tracked
+#                        by this repo -- cloned on demand by `just deps` and
+#                        pinned to the exact commit below, so a fresh checkout
+#                        builds reproducibly.
+#   miryoku-userspace/   QMK External Userspace overlay -- the source of truth,
+#                        tracked in this repo. Holds the trackpoint port
+#                        (pointing.c/oled.c/custom_*), the crkbd/rev1 keymap
+#                        glue (LAYOUT_miryoku), and the qmk.json that registers
+#                        it as a valid overlay. Edit the trackpoint port here.
 #
 # No global `qmk config` changes are made or required -- QMK_USERSPACE is
 # passed per-invocation so this doesn't clobber the holykeebs-userspace
 # overlay used for your other holykeebs builds.
+
+# Pinned qmk_firmware source. Bump qmk_rev deliberately (and re-test) when you
+# want a newer Holykeebs QMK; a fresh clone always checks out exactly this.
+qmk_repo := "https://github.com/holykeebs/qmk_firmware"
+qmk_rev := "ac473b73b07cb154a4c4c195ddbff42147f4f54d"
 
 qmk_dir := justfile_directory() / "qmk_firmware"
 userspace := justfile_directory() / "miryoku-userspace"
@@ -26,14 +33,34 @@ keymap_png := justfile_directory() / "miryoku-keymap.png"
 
 default: build
 
+# One-time (idempotent): clone the pinned Holykeebs QMK tree into
+# qmk_firmware/ if it isn't already there, check out the pinned commit, and
+# init its nested submodules (ChibiOS, etc.). This is what makes a fresh
+# checkout of this repo build without any manual clone step.
+deps:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if [ ! -e "{{ qmk_dir }}/.git" ]; then
+        echo "==> cloning {{ qmk_repo }} into qmk_firmware/"
+        git clone "{{ qmk_repo }}" "{{ qmk_dir }}"
+    fi
+    cd "{{ qmk_dir }}"
+    if [ "$(git rev-parse HEAD)" != "{{ qmk_rev }}" ]; then
+        echo "==> checking out pinned qmk_firmware commit {{ qmk_rev }}"
+        git fetch --all --tags
+        git checkout --detach "{{ qmk_rev }}"
+    fi
+    echo "==> syncing qmk_firmware submodules"
+    git submodule update --init --recursive
+
 # One-time (idempotent): symlink users/manna-harbour_miryoku into
 # qmk_firmware/users/. GNU Make's `include` doesn't follow VPATH for
 # Miryoku's own nested `include users/manna-harbour_miryoku/custom_rules.mk`
 # line, so the directory needs to physically exist under qmk_firmware/users/
 # too, not just in the overlay.
-setup:
+setup: deps
     mkdir -p {{ qmk_dir }}/users
-    [ -L {{ qmk_dir }}/users/manna-harbour_miryoku ] || ln -s {{ userspace }}/users/manna-harbour_miryoku {{ qmk_dir }}/users/manna-harbour_miryoku
+    ln -sfn {{ userspace }}/users/manna-harbour_miryoku {{ qmk_dir }}/users/manna-harbour_miryoku
 
 # Compile the firmware. Produces {{uf2}} in both qmk_firmware/ and
 # miryoku-userspace/.

@@ -1,6 +1,12 @@
-# Pre-existing external clones (each is its own git repo/remote --
-# not tracked by this repo; manage their history in place).
+# External build tree, cloned on demand by `just deps` and pinned to a
+# specific commit in the Justfile -- not tracked here (it's a huge upstream
+# tree with its own history). Delete it and `just deps` re-clones it.
 /qmk_firmware/
+
+# Other pre-existing local clones, if present -- not used by this build.
+# miryoku_qmk/ used to be the userspace "source of truth"; that role now
+# belongs to the tracked miryoku-userspace/ overlay, so miryoku_qmk/ is safe
+# to delete.
 /miryoku_qmk/
 /qmk-userspace/
 

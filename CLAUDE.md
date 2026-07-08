@@ -36,7 +36,7 @@ userspace but not the split ones):
   seized on the left — no pin hand-back needed (an earlier attempt at one
   was a no-op and has been removed).
 
-## Files changed (in `miryoku_qmk/users/manna-harbour_miryoku/`, mirrored into `miryoku-userspace/`)
+## Files changed (in `miryoku-userspace/users/manna-harbour_miryoku/` — the tracked source of truth)
 
 - **`pointing.c`** (new) — the trackpoint port: drift-correction logic
   adapted from Holykeebs' own `trackpoint.c`, feeding real cursor motion
@@ -65,13 +65,21 @@ userspace but not the split ones):
   `MIRYOKU_ALTERNATIVES_MOUSE` variant was changed; the unused `_VI` /
   `_INVERTEDT` (and all `_FLIP`) variants are untouched.
 
-All of these compatibility fixes were needed only because `miryoku_qmk` is a
-years-old snapshot being built against a very recent QMK tree — unrelated to
-the trackpoint feature itself, but required to reach a real build. These
-edits live in `miryoku_qmk/`'s own git checkout (a fork of
-`manna-harbour/miryoku_qmk`) and should be committed there separately; this
-outer repo only tracks the `miryoku-userspace/` overlay, the Justfile, and
-docs (see `.gitignore`).
+All of these compatibility fixes were needed only because the Miryoku
+userspace is a years-old snapshot being built against a very recent QMK tree
+— unrelated to the trackpoint feature itself, but required to reach a real
+build.
+
+These edits live in the tracked `miryoku-userspace/` overlay, which is now
+the single source of truth for the userspace (edit it directly). The
+`qmk_firmware/` build tree is not tracked — `just deps` clones it and pins it
+to the exact `qmk_rev` commit in the `Justfile`; a fresh checkout of this
+repo builds with no manual clone step. This outer repo tracks the
+`miryoku-userspace/` overlay, the Justfile, and docs (see `.gitignore`).
+
+An older `miryoku_qmk/` clone used to be the "source of truth" (mirrored into
+the overlay by hand). That role is gone; its contents are already identical
+to the overlay, so the directory is obsolete and safe to delete.
 
 ## Layout diagram
 
