@@ -1,0 +1,350 @@
+layout:
+  ortho_layout: { split: true, rows: 3, columns: 5, thumbs: 3 }
+
+draw_config:
+  append_colon_to_layer_header: false
+  separate_combo_diagrams: false
+  draw_key_sides: true
+
+layers:
+  Base:
+    - Q
+    - W
+    - E
+    - R
+    - T
+    - Y
+    - U
+    - I
+    - O
+    - P
+    - { t: A, h: Gui }
+    - { t: S, h: Alt }
+    - { t: D, h: Ctrl }
+    - { t: F, h: Shift }
+    - G
+    - H
+    - { t: J, h: Shift }
+    - { t: K, h: Ctrl }
+    - { t: L, h: Alt }
+    - { t: "'", h: Gui }
+    - { t: Z, h: Btn }
+    - { t: X, h: AltGr }
+    - C
+    - V
+    - B
+    - N
+    - M
+    - ","
+    - { t: ".", h: AltGr }
+    - { t: "/", h: Btn }
+    - { t: Esc, h: Media }
+    - { t: Space, h: Nav }
+    - { t: Tab, h: Mouse }
+    - { t: Enter, h: Sym }
+    - { t: Bksp, h: Num }
+    - { t: Del, h: Fun }
+
+  Nav:
+    - Boot
+    - Tap
+    - Extra
+    - Base
+    - ""
+    - Redo
+    - Paste
+    - Copy
+    - Cut
+    - Undo
+    - Gui
+    - Alt
+    - Ctrl
+    - Shift
+    - ""
+    - Caps Word
+    - { t: "←", type: nav }
+    - { t: "↓", type: nav }
+    - { t: "↑", type: nav }
+    - { t: "→", type: nav }
+    - ""
+    - AltGr
+    - Num
+    - Nav
+    - ""
+    - Ins
+    - Home
+    - PgDn
+    - PgUp
+    - End
+    - ""
+    - ""
+    - ""
+    - Enter
+    - Bksp
+    - Del
+
+  Mouse:
+    - Boot
+    - Tap
+    - Extra
+    - Base
+    - ""
+    - Redo
+    - Paste
+    - Copy
+    - Cut
+    - Undo
+    - Gui
+    - Alt
+    - Ctrl
+    - Shift
+    - ""
+    - ""
+    - { t: "Ms ←", type: nav }
+    - { t: "Ms ↓", type: nav }
+    - { t: "Ms ↑", type: nav }
+    - { t: "Ms →", type: nav }
+    - ""
+    - AltGr
+    - Sym
+    - Mouse
+    - ""
+    - ""
+    - "Wh ←"
+    - "Wh ↓"
+    - "Wh ↑"
+    - "Wh →"
+    - ""
+    - ""
+    - ""
+    - Btn1
+    - Btn2
+    - Btn3
+
+  Media:
+    - Boot
+    - Tap
+    - Extra
+    - Base
+    - ""
+    - RGB Tog
+    - RGB Mode
+    - Hue +
+    - Sat +
+    - Val +
+    - Gui
+    - Alt
+    - Ctrl
+    - Shift
+    - ""
+    - ""
+    - Prev
+    - Vol -
+    - Vol +
+    - Next
+    - ""
+    - AltGr
+    - Fun
+    - Media
+    - ""
+    - Out Auto
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - Stop
+    - Play
+    - Mute
+
+  Num:
+    - "["
+    - "7"
+    - "8"
+    - "9"
+    - "]"
+    - ""
+    - Base
+    - Extra
+    - Tap
+    - Boot
+    - ";"
+    - "4"
+    - "5"
+    - "6"
+    - "="
+    - ""
+    - Shift
+    - Ctrl
+    - Alt
+    - Gui
+    - "`"
+    - "1"
+    - "2"
+    - "3"
+    - "\\"
+    - ""
+    - Num
+    - Nav
+    - AltGr
+    - ""
+    - "."
+    - "0"
+    - "-"
+    - ""
+    - ""
+    - ""
+
+  Sym:
+    - "{"
+    - "&"
+    - "*"
+    - "("
+    - "}"
+    - ""
+    - Base
+    - Extra
+    - Tap
+    - Boot
+    - ":"
+    - "$"
+    - "%"
+    - "^"
+    - "+"
+    - ""
+    - Shift
+    - Ctrl
+    - Alt
+    - Gui
+    - "~"
+    - "!"
+    - "@"
+    - "#"
+    - "|"
+    - ""
+    - Sym
+    - Mouse
+    - AltGr
+    - ""
+    - "("
+    - ")"
+    - "_"
+    - ""
+    - ""
+    - ""
+
+  Fun:
+    - F12
+    - F7
+    - F8
+    - F9
+    - PrtSc
+    - ""
+    - Base
+    - Extra
+    - Tap
+    - Boot
+    - F11
+    - F4
+    - F5
+    - F6
+    - ScrLk
+    - ""
+    - Shift
+    - Ctrl
+    - Alt
+    - Gui
+    - F10
+    - F1
+    - F2
+    - F3
+    - Pause
+    - ""
+    - Fun
+    - Media
+    - AltGr
+    - ""
+    - App
+    - Space
+    - Tab
+    - ""
+    - ""
+    - ""
+
+  Button:
+    - Undo
+    - Cut
+    - Copy
+    - Paste
+    - Redo
+    - Redo
+    - Paste
+    - Copy
+    - Cut
+    - Undo
+    - Gui
+    - Alt
+    - Ctrl
+    - Shift
+    - ""
+    - ""
+    - Shift
+    - Ctrl
+    - Alt
+    - Gui
+    - Undo
+    - Cut
+    - Copy
+    - Paste
+    - Redo
+    - Redo
+    - Paste
+    - Copy
+    - Cut
+    - Undo
+    - Btn3
+    - Btn1
+    - Btn2
+    - Btn2
+    - Btn1
+    - Btn3
+
+  Tap:
+    - Q
+    - W
+    - E
+    - R
+    - T
+    - Y
+    - U
+    - I
+    - O
+    - P
+    - A
+    - S
+    - D
+    - F
+    - G
+    - H
+    - J
+    - K
+    - L
+    - "'"
+    - Z
+    - X
+    - C
+    - V
+    - B
+    - N
+    - M
+    - ","
+    - "."
+    - "/"
+    - Esc
+    - Space
+    - Tab
+    - Enter
+    - Bksp
+    - Del

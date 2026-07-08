@@ -60,6 +60,12 @@ userspace but not the split ones):
 - **`config.h`** (core file, necessary edit) — removed
   `#define IGNORE_MOD_TAP_INTERRUPT`, which is gone upstream and now
   hard-errors if defined.
+- **`miryoku_babel/miryoku_layer_alternatives.h`** (core file, deliberate
+  layout tweak — *not* a compat fix) — swapped the first two right-thumb
+  keys of the active `MOUSE` layer from `KC_BTN2, KC_BTN1` to
+  `KC_BTN1, KC_BTN2`, so the inner thumb is left-click. Only the default
+  `MIRYOKU_ALTERNATIVES_MOUSE` variant was changed; the unused `_VI` /
+  `_INVERTEDT` (and all `_FLIP`) variants are untouched.
 
 All of these compatibility fixes were needed only because `miryoku_qmk` is a
 years-old snapshot being built against a very recent QMK tree — unrelated to
@@ -68,6 +74,21 @@ edits live in `miryoku_qmk/`'s own git checkout (a fork of
 `manna-harbour/miryoku_qmk`) and should be committed there separately; this
 outer repo only tracks the `miryoku-userspace/` overlay, the Justfile, and
 docs (see `.gitignore`).
+
+## Layout diagram
+
+`just docs` renders the layout diagram from `miryoku-keymap.yaml` into
+`miryoku-keymap.svg` and `miryoku-keymap.png` using
+[keymap-drawer](https://github.com/caksoylar/keymap-drawer) (installed in
+the `.venv-keymap-drawer/` virtualenv). The PNG step needs `rsvg-convert`
+(librsvg) on `PATH`.
+
+`miryoku-keymap.yaml` is hand-authored (keymap-drawer can't parse Miryoku's
+`INTROSPECTION_KEYMAP_C`-generated keymap), so it is **not** derived from the
+firmware — keep it in sync by hand when the layers change. It uses a
+`3x5_3` `ortho_layout` (not the exact crkbd physical layout) and mirrors the
+standard Miryoku QWERTY layers plus this build's mouse-button swap (see
+above).
 
 ## Resolved
 

@@ -19,6 +19,11 @@ userspace := justfile_directory() / "miryoku-userspace"
 target := "crkbd/rev1:manna-harbour_miryoku"
 uf2 := "crkbd_rev1_manna-harbour_miryoku.uf2"
 
+keymap_bin := justfile_directory() / ".venv-keymap-drawer/bin/keymap"
+keymap_yaml := justfile_directory() / "miryoku-keymap.yaml"
+keymap_svg := justfile_directory() / "miryoku-keymap.svg"
+keymap_png := justfile_directory() / "miryoku-keymap.png"
+
 default: build
 
 # One-time (idempotent): symlink users/manna-harbour_miryoku into
@@ -49,3 +54,10 @@ clean:
 # Remove the setup symlink (leaves miryoku-userspace/qmk_firmware untouched).
 teardown:
     rm -f {{qmk_dir}}/users/manna-harbour_miryoku
+
+# Render the layout diagram from miryoku-keymap.yaml into .svg and .png
+# using keymap-drawer (installed in .venv-keymap-drawer/). The PNG step
+# needs rsvg-convert (librsvg) on PATH.
+docs:
+    {{keymap_bin}} draw {{keymap_yaml}} > {{keymap_svg}}
+    rsvg-convert -z 2 {{keymap_svg}} -o {{keymap_png}}
