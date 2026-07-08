@@ -1,0 +1,21 @@
+# Copyright 2019 Manna Harbour
+# https://github.com/manna-harbour/miryoku
+
+# crkbd/rev1 (RP2040, Holykeebs) has no soft-serial pin wired for split
+# transport -- it's built to always take SERIAL_DRIVER=vendor, normally set by
+# users/holykeebs/rules.mk. Set it here too since we're not using USER_NAME=holykeebs.
+SERIAL_DRIVER = vendor
+
+# Default alphas to QWERTY instead of upstream's COLEMAKDH default.
+# ?= so `make ... MIRYOKU_ALPHAS=...` on the command line still overrides.
+MIRYOKU_ALPHAS ?= QWERTY
+
+# Holykeebs TrackPoint module (Sprintek SK6707 over PS/2), right half.
+# Feeds the U_MOUSE layer's buttons/scroll (see thumbcombos_mouse and
+# MIRYOKU_LAYER_MOUSE) with real cursor motion.
+POINTING_DEVICE_ENABLE = yes
+POINTING_DEVICE_DRIVER = ps2
+PS2_ENABLE = yes
+PS2_DRIVER = vendor
+SRC += users/manna-harbour_miryoku/pointing.c
+

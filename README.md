@@ -1,0 +1,108 @@
+# my_keyboard
+
+Holykeebs Corne Choc (crkbd/rev1) split keyboard running Miryoku, with the
+Holykeebs TrackPoint module (Sprintek SK6707, PS/2, mounted on the right half)
+ported in so it drives real cursor motion through Miryoku's existing
+`U_MOUSE` layer.
+
+## Layout
+
+- **`qmk_firmware/`** — Holykeebs' QMK fork. This is the actual build tree;
+  everything is built from here.
+- **`miryoku_qmk/`** — upstream Miryoku snapshot. `users/manna-harbour_miryoku/`
+  in here is the source of truth for the userspace, including the trackpoint
+  port (`pointing.c`) — edit it here.
+- **`miryoku-userspace/`** — a [QMK External Userspace](https://docs.qmk.fm/newbs_external_userspace)
+  overlay used to actually build against `qmk_firmware`. It mirrors
+  `users/manna-harbour_miryoku` from `miryoku_qmk/` and adds the bits an
+  external overlay needs that don't belong in the userspace itself:
+  - `qmk.json` — registers this directory as a valid overlay
+    (`userspace_version` + a `build_targets` entry; QMK's schema requires
+    hyphen-free keymap names in `build_targets`, so it points at the
+    pre-existing `via` keymap rather than `manna-harbour_miryoku` — this
+    doesn't affect what actually gets built).
+  - `keyboards/crkbd/keymaps/manna-harbour_miryoku/` — `config.h` defining
+    `LAYOUT_miryoku(...)` in terms of crkbd's native `LAYOUT_split_3x5_3`
+    (Miryoku expects every keyboard to provide this macro), plus a
+    copyright-header-only `keymap.c` stub (Miryoku generates the real keymap
+    via its `INTROSPECTION_KEYMAP_C` mechanism).
+- **`qmk-userspace/`** — unrelated: this is the Holykeebs team's own
+  `users/holykeebs` overlay (used for their other, non-Miryoku boards). Not
+  touched by anything here.
+
+## Building / flashing
+
+Requires [`just`](https://just.systems/).
+
+```
+just build          # compile only
+just flash          # compile, then wait for the RP2040 bootloader and flash
+just clean
+```
+
+**USB goes into the right half.** The firmware pins the master to the right
+(trackpoint) half via `MASTER_RIGHT`, matching Holykeebs' own convention —
+plugged into the left half, the keymap mirrors and the trackpoint won't run.
+
+**The right OLED stays blank by design.** The trackpoint's PS/2 lines and
+the OLED's I2C bus share pins GP2/GP3 on this board, so the trackpoint half
+sacrifices its OLED (Holykeebs' stock firmware has the same limitation). The
+left half's OLED works normally.
+
+No global `qmk config` changes are made — `QMK_USERSPACE` is passed
+per-invocation, so this won't interfere with the `holykeebs-userspace`
+overlay used for other Holykeebs boards.
+
+### Flashing a split board
+
+`just flash` waits for a device in bootloader mode (the `RPI-RP2` mass
+storage drive), copies the firmware, then waits again. Put one half into
+bootloader mode (reset button / boot-select per that half's reset method),
+let it flash, then repeat for the other half — no need to re-run the
+command, it keeps waiting between halves.
+
+### First-time setup
+
+`just build`/`just flash` both depend on a `setup` step that symlinks
+`qmk_firmware/users/manna-harbour_miryoku` → the overlay's copy. This is
+needed because GNU Make's `include` directive doesn't consult `VPATH` for
+missing files, and Miryoku's own `rules.mk` does
+`include users/manna-harbour_miryoku/custom_rules.mk` as a path relative to
+the QMK root rather than to itself — so that directory has to physically
+exist under `qmk_firmware/users/` even when building from an external
+overlay. `just teardown` removes the symlink.
+
+## What was ported
+
+- **`pointing.c`** (new) — the trackpoint port: drift-correction logic
+  adapted from Holykeebs' own `users/holykeebs/trackpoint.c`, feeding real
+  cursor motion through `pointing_device_task_user()` into Miryoku's
+  existing `U_MOUSE` layer (buttons/scroll already worked there).
+- **`custom_config.h`** — PS/2 pin config (GP2/GP3, shared with the OLED's
+  I2C on this board), remote-mode/init-delay tuning,
+  `PS2_MOUSE_INVERT_X`/`PS2_MOUSE_INVERT_Y`, `SPLIT_POINTING_ENABLE` /
+  `POINTING_DEVICE_RIGHT`, and a keycode-compatibility shim (`KC_BTN1` →
+  `MS_BTN1`, `KC_WH_U` → `MS_WHLU`, `RGB_TOG` → `UG_TOGG`, etc.) bridging
+  Miryoku's old keycode names to this QMK fork's renamed ones.
+- **`custom_rules.mk`** — enables `POINTING_DEVICE_ENABLE` / `PS2_ENABLE` /
+  `PS2_DRIVER=vendor`, adds `pointing.c` to `SRC`, and sets
+  `SERIAL_DRIVER = vendor` (`crkbd/rev1` has no soft-serial pin wired — it's
+  built to always take the vendor PIO driver, normally set by
+  `users/holykeebs/rules.mk`, which isn't in play when building Miryoku).
+
+The following were necessary compatibility fixes, unrelated to the
+trackpoint feature itself — `miryoku_qmk` is a years-old snapshot being
+built against a current QMK tree:
+
+- **`manna-harbour_miryoku.c`** — `key_overrides` changed from a pointer
+  cast to a real array (`ARRAY_SIZE` in modern QMK's introspection code
+  requires an actual array type).
+- **`config.h`** — removed `#define IGNORE_MOD_TAP_INTERRUPT`, which no
+  longer exists upstream and now hard-errors if defined.
+
+## To verify on hardware
+
+`PS2_MOUSE_INVERT_X` / `PS2_MOUSE_INVERT_Y` in `custom_config.h` were set
+based on the module's mounted orientation carried over from Holykeebs' own
+config, but cursor direction hasn't been checked against the physical
+device yet — flip either if the cursor moves backwards on that axis.

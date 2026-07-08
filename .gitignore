@@ -1,0 +1,8 @@
+# Pre-existing external clones (each is its own git repo/remote --
+# not tracked by this repo; manage their history in place).
+/qmk_firmware/
+/miryoku_qmk/
+/qmk-userspace/
+
+.tokensave/
+*.uf2
