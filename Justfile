@@ -18,8 +18,15 @@
 
 # Pinned qmk_firmware source. Bump qmk_rev deliberately (and re-test) when you
 # want a newer Holykeebs QMK; a fresh clone always checks out exactly this.
+#
+# Override qmk_rev to build against something else, e.g. the branch tip:
+#   just qmk_rev=latest build      # track the current tip of qmk_branch
+#   just latest                    # shorthand for the above
+#   just qmk_rev=<sha> build        # some other specific commit
+# The special value "latest" means origin/{{qmk_branch}} (re-fetched each run).
 qmk_repo := "https://github.com/holykeebs/qmk_firmware"
 qmk_rev := "ac473b73b07cb154a4c4c195ddbff42147f4f54d"
+qmk_branch := "hk-master"
 
 qmk_dir := justfile_directory() / "qmk_firmware"
 userspace := justfile_directory() / "miryoku-userspace"
@@ -45,7 +52,11 @@ deps:
         git clone "{{ qmk_repo }}" "{{ qmk_dir }}"
     fi
     cd "{{ qmk_dir }}"
-    if [ "$(git rev-parse HEAD)" != "{{ qmk_rev }}" ]; then
+    if [ "{{ qmk_rev }}" = "latest" ]; then
+        echo "==> updating qmk_firmware to latest origin/{{ qmk_branch }}"
+        git fetch origin "{{ qmk_branch }}"
+        git checkout --detach FETCH_HEAD
+    elif [ "$(git rev-parse HEAD)" != "{{ qmk_rev }}" ]; then
         echo "==> checking out pinned qmk_firmware commit {{ qmk_rev }}"
         git fetch --all --tags
         git checkout --detach "{{ qmk_rev }}"
@@ -66,6 +77,12 @@ setup: deps
 # miryoku-userspace/.
 build: setup
     cd {{ qmk_dir }} && QMK_USERSPACE={{ userspace }} command make {{ target }}
+
+# Build against the current tip of {{qmk_branch}} instead of the pinned
+# commit (updates qmk_firmware to origin/{{qmk_branch}} first). One-off: does
+# not edit the pin in this file. Same for flash: `just latest flash`.
+latest recipe="build":
+    just qmk_rev=latest {{ recipe }}
 
 # Build, then flash. Put ONE half into bootloader mode (reset button, or
 # double-tap for boards wired that way) before running this -- it waits for

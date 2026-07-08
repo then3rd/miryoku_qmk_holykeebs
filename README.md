@@ -42,6 +42,20 @@ automatically: it clones the pinned Holykeebs `qmk_firmware` into
 run needs network access and takes a while; subsequent builds are offline and
 fast. Nothing else needs to be cloned by hand.
 
+By default the build uses the exact `qmk_firmware` commit pinned in the
+`Justfile` (`qmk_rev`) — reproducible and offline. To build against the
+current tip of `hk-master` instead (fetches the latest each time):
+
+```
+just latest              # = just qmk_rev=latest build
+just latest flash        # same, then flash
+just qmk_rev=<sha> build  # or any other specific commit
+```
+
+`just latest` is a one-off override — it moves `qmk_firmware/` to the branch
+tip but doesn't change the pin in the `Justfile`. To make a newer commit the
+default, bump `qmk_rev` there deliberately (and re-test).
+
 **USB goes into the right half.** The firmware pins the master to the right
 (trackpoint) half via `MASTER_RIGHT`, matching Holykeebs' own convention —
 plugged into the left half, the keymap mirrors and the trackpoint won't run.
