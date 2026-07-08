@@ -25,15 +25,18 @@ userspace but not the split ones):
   `POINTING_DEVICE_RIGHT` were dropped — the trackpoint now runs on the
   master, matching holykeebs' own single-trackpoint builds. USB must plug
   into the right half.
-- The right OLED can never work with the trackpoint: PS/2 and OLED I2C share
-  GP2/GP3 (hardware constraint, same in stock holykeebs firmware).
-  `OLED_ENABLE` comes from the keyboard-level `"oled": true` in
-  `keyboards/crkbd/info.json`.
-- The left OLED additionally needed the pin hand-back ported from
-  `users/holykeebs/holykeebs.c`: PS/2 init runs on both halves and, on the
-  half without a trackpoint, fails and leaves GP2/GP3 muxed away from I2C.
-  `keyboard_post_init_user()` in `pointing.c` now restores the I2C PAL modes
-  when no local pointing device is present, bringing that half's OLED back.
+- OLED (only the left half has one; the trackpoint occupies the right
+  half's spot): `OLED_ENABLE` comes from the keyboard-level `"oled": true`
+  in `keyboards/crkbd/info.json`, but the holykeebs fork compiles the stock
+  crkbd OLED rendering out whenever `POINTING_DEVICE_ENABLE` is defined
+  (`keyboards/crkbd/crkbd.c`), expecting its own userspace `oled.c` — which
+  this build doesn't use. So the driver initialized but nothing was ever
+  drawn. Fixed with our own `oled.c` (layer-name display, added to `SRC` in
+  `custom_rules.mk`) plus `SPLIT_LAYER_STATE_ENABLE` so the peripheral left
+  half knows the active layer. Note the fork's `ps2_mouse.c` skips PS/2 init
+  on the non-master half (`side_has_trackpoint()`), so GP2/GP3 are never
+  seized on the left — no pin hand-back needed (an earlier attempt at one
+  was a no-op and has been removed).
 
 ## Files changed (in `miryoku_qmk/users/manna-harbour_miryoku/`, mirrored into `miryoku-userspace/`)
 

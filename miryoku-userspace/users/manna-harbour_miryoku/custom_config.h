@@ -50,6 +50,11 @@
 #define SPLIT_WATCHDOG_ENABLE
 #define SPLIT_WATCHDOG_TIMEOUT 3000
 
+// The only OLED is on the left (peripheral) half — the trackpoint occupies
+// the right half's OLED spot. Sync layer state over the split so oled.c can
+// show the active layer there.
+#define SPLIT_LAYER_STATE_ENABLE
+
 // Parity with holykeebs: don't clamp high trackpoint deltas.
 #define MOUSE_EXTENDED_REPORT
 #define WHEEL_EXTENDED_REPORT

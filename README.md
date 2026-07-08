@@ -44,10 +44,12 @@ just clean
 (trackpoint) half via `MASTER_RIGHT`, matching Holykeebs' own convention —
 plugged into the left half, the keymap mirrors and the trackpoint won't run.
 
-**The right OLED stays blank by design.** The trackpoint's PS/2 lines and
-the OLED's I2C bus share pins GP2/GP3 on this board, so the trackpoint half
-sacrifices its OLED (Holykeebs' stock firmware has the same limitation). The
-left half's OLED works normally.
+**Only the left half has an OLED** — the trackpoint occupies the right
+half's OLED spot (its PS/2 lines use the same GP2/GP3 pins as the OLED I2C
+bus). The left OLED shows the active Miryoku layer, rendered by the
+userspace's own `oled.c`: the holykeebs QMK fork compiles the stock crkbd
+OLED code out whenever a pointing device is enabled, so without this file
+the display initializes but stays blank.
 
 No global `qmk config` changes are made — `QMK_USERSPACE` is passed
 per-invocation, so this won't interfere with the `holykeebs-userspace`

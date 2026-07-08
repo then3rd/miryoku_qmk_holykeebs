@@ -19,3 +19,8 @@ PS2_ENABLE = yes
 PS2_DRIVER = vendor
 SRC += users/manna-harbour_miryoku/pointing.c
 
+# The holykeebs fork compiles the stock crkbd OLED code out when a pointing
+# device is enabled (its own userspace normally takes over) -- provide our
+# own layer-status renderer for the left half's OLED.
+SRC += users/manna-harbour_miryoku/oled.c
+
