@@ -25,9 +25,6 @@ ported in so it drives real cursor motion through Miryoku's existing
     (Miryoku expects every keyboard to provide this macro), plus a
     copyright-header-only `keymap.c` stub (Miryoku generates the real keymap
     via its `INTROSPECTION_KEYMAP_C` mechanism).
-- **`qmk-userspace/`** — unrelated: this is the Holykeebs team's own
-  `users/holykeebs` overlay (used for their other, non-Miryoku boards). Not
-  touched by anything here.
 
 ## Building / flashing
 

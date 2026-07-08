@@ -77,9 +77,6 @@ to the exact `qmk_rev` commit in the `Justfile`; a fresh checkout of this
 repo builds with no manual clone step. This outer repo tracks the
 `miryoku-userspace/` overlay, the Justfile, and docs (see `.gitignore`).
 
-An older `miryoku_qmk/` clone used to be the "source of truth" (mirrored into
-the overlay by hand). That role is gone; its contents are already identical
-to the overlay, so the directory is obsolete and safe to delete.
 
 ## Layout diagram
 
