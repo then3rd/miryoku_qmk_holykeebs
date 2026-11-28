@@ -80,13 +80,15 @@ build: deps
 latest recipe="build":
     just qmk_rev=latest {{ recipe }}
 
-# Build, then flash `halves` halves (default 2; `just flash 1` for one).
+# Build, then flash `halves` halves over USB (default 1: the right/USB half --
+# it then updates the left half over TRRS by itself, see fw_sync.c). Use
+# `just flash 2` for the one-time bootstrap of the left half or to recover it.
 # For each half: waits for the RPI-RP2 bootloader drive to appear, mounts it
 # via udisksctl if nothing has auto-mounted it, copies the firmware, and
 # waits for the drive to vanish (the RP2040 reboots) before the next half.
 # Enter the bootloader by double-tapping reset, or holding the outer
 # top-row key (Q / P) while plugging in. Do the right (USB) half first.
-flash halves="2": build
+flash halves="1": build
     #!/usr/bin/env bash
     set -euo pipefail
     uf2="{{ qmk_dir }}/{{ uf2 }}"

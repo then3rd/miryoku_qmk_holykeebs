@@ -24,6 +24,9 @@ SRC += users/manna-harbour_miryoku/pointing.c
 # own layer-status renderer for the left half's OLED.
 SRC += users/manna-harbour_miryoku/oled.c users/manna-harbour_miryoku/face.c
 
+# Update the left half over the TRRS cable from the USB half's own image.
+SRC += users/manna-harbour_miryoku/fw_sync.c
+
 # Typing speed for the OLED's WPM readout and the face's mood.
 WPM_ENABLE = yes
 

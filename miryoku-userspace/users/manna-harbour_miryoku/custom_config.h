@@ -60,7 +60,13 @@
 // when only the right half is being used), and a user RPC through which the
 // master pushes keystrokes / WPM / mods / caps word / trackpoint motion.
 #define SPLIT_ACTIVITY_ENABLE
-#define SPLIT_TRANSACTION_IDS_USER HUD_SYNC
+#define SPLIT_TRANSACTION_IDS_USER FW_SYNC, HUD_SYNC
+
+// fw_sync.c: the master streams its own image to the left half over TRRS.
+// FW_SYNC is listed first so adding user RPCs doesn't shift its ID (changing
+// SPLIT_*_ENABLE features still does — then flash both halves over USB).
+// Room for a 64-byte chunk plus header.
+#define RPC_M2S_BUFFER_SIZE 80
 
 // Parity with holykeebs: don't clamp high trackpoint deltas.
 #define MOUSE_EXTENDED_REPORT

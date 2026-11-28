@@ -34,6 +34,7 @@
 #include "version.h"
 #include "manna-harbour_miryoku.h"
 #include "face.h"
+#include "fw_sync.h"
 
 #ifdef OLED_ENABLE
 
@@ -80,9 +81,11 @@ static void hud_sync_handler(uint8_t in_len, const void *in_data, uint8_t out_le
 
 void keyboard_post_init_user(void) {
     transaction_register_rpc(HUD_SYNC, hud_sync_handler);
+    fw_sync_init();
 }
 
 void housekeeping_task_user(void) {
+    fw_sync_task();
     if (!is_keyboard_master()) return;
 
     hud.wpm   = get_current_wpm();
@@ -211,6 +214,16 @@ static face_t pick_face(uint8_t layer) {
 }
 
 bool oled_task_user(void) {
+    static bool updating;
+    int8_t      fw = fw_sync_progress();
+    if (updating != (fw >= 0)) oled_clear(); // once on entering/leaving, not every frame
+    updating = fw >= 0;
+    if (updating) {
+        char buf[22];
+        snprintf(buf, sizeof(buf), "  updating fw %3d%%", fw);
+        put(0, 1, buf, OLED_DISPLAY_WIDTH / OLED_FONT_WIDTH, false);
+        return false;
+    }
     uint8_t layer = get_highest_layer(layer_state | default_layer_state);
     face_render(pick_face(layer), hud.dx, hud.dy);
     render_layer_and_mods(layer);

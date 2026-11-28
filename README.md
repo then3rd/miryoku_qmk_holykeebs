@@ -37,6 +37,7 @@ Requires [`just`](https://just.systems/) and `git`.
 ```
 just build          # compile only
 just flash          # compile, then wait for the RP2040 bootloader and flash
+                    # the right half (the left updates itself over TRRS)
 just clean
 ```
 
@@ -92,15 +93,25 @@ overlay used for other Holykeebs boards.
 
 `just flash` builds, then waits for a half in bootloader mode (the `RPI-RP2`
 mass storage drive), mounts it with `udisksctl` if nothing else has
-auto-mounted it, copies the firmware, and waits for the half to reboot. It
-then does the same for the second half, so you only run the command once.
-Use `just flash 1` to flash a single half.
+auto-mounted it, copies the firmware, and waits for the half to reboot.
+
+**Only the right (USB) half needs flashing.** On boot it compares firmware
+with the left half over the TRRS cable and, if they differ, sends its own
+across (`fw_sync.c`). The left OLED shows `updating fw nn%`, then the left
+half reboots on the new firmware. Unplugging mid-transfer is harmless.
+
+`just flash 2` flashes both halves over USB. Use it:
+
+- once, to get `fw_sync.c` onto the left half,
+- after changing split features (`SPLIT_*_ENABLE`, RPC buffer sizes),
+- to recover a left half that won't boot.
 
 To enter the bootloader on a half, double-tap its reset button quickly, or
 hold the outer top-row key (Q on the left, P on the right) while plugging
 USB into that half. On the right (USB) half you can also hold Nav and
-double-tap Boot. Flash the right half first, then move the cable to the
-left half, and move it back to the right half when you're done.
+double-tap Boot. For `just flash 2`, flash the right half first, then move
+the cable to the left half, and move it back to the right half when you're
+done.
 
 ### First-time setup
 

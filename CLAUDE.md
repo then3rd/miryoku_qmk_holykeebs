@@ -84,6 +84,16 @@ userspace but not the split ones):
   adapted from Holykeebs' own `trackpoint.c`, feeding real cursor motion
   through `pointing_device_task_user()` into Miryoku's existing `U_MOUSE`
   layer.
+- **`fw_sync.c`/`fw_sync.h`** (new) — updates the left half over TRRS: the
+  master streams its own flash image over the `FW_SYNC` user RPC when the
+  halves' CRCs differ (protocol in the file's header comment). Hooked in
+  from `oled.c`'s `keyboard_post_init_user`/`housekeeping_task_user`, so it
+  needs `OLED_ENABLE` (`#error` otherwise). `commit_image()` must stay free
+  of flash-resident calls (check with `objdump`). The master also re-pings
+  the split watchdog every second: QMK pings only once, so a left half that
+  reboots quickly would otherwise reset every 3 s (flickering OLED, flashing
+  LEDs). Verified on hardware 2026-11-28. Bootstrap once with
+  `just flash 2`; after that `just flash` (default: 1 half) is enough.
 - **`custom_config.h`** — PS/2 pin config (GP2/GP3, shared with the OLED's
   I2C on this board), remote-mode/init-delay tuning,
   `PS2_MOUSE_INVERT_X`/`PS2_MOUSE_INVERT_Y`, `SPLIT_POINTING_ENABLE`/
