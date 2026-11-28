@@ -22,7 +22,7 @@ SRC += users/manna-harbour_miryoku/pointing.c
 # The holykeebs fork compiles the stock Corne OLED code out when a pointing
 # device is enabled (its own userspace normally takes over) -- provide our
 # own layer-status renderer for the left half's OLED.
-SRC += users/manna-harbour_miryoku/oled.c
+SRC += users/manna-harbour_miryoku/oled.c users/manna-harbour_miryoku/face.c
 
 # Typing speed for the OLED's WPM readout and the face's mood.
 WPM_ENABLE = yes

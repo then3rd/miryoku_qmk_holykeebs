@@ -2,6 +2,21 @@ Trackpoint (Sprintek SK6707, PS/2) ported into Miryoku for a Holykeebs
 Corne (`holykeebs/corne`). See [README.md](README.md) for layout, build, and flash
 instructions (`just build` / `just flash`).
 
+## Rules
+
+- **Keep changes minimal; measure invasiveness by diff size.** Make the
+  smallest change that does what was asked: no new directories, wrapper
+  files, or extra include layers unless the user asks for them.
+- **Customizations go in Miryoku's own hooks.** `custom_config.h` and
+  `custom_rules.mk` are Miryoku's designated customization files (upstream
+  ships them empty), so put settings there directly. New source files sit
+  beside `oled.c`/`pointing.c` and are added to `SRC` in `custom_rules.mk`.
+- **A direct one-line edit to a Miryoku file beats a workaround.** The three
+  existing edits (see "Files changed") are the right fix. Don't replace them
+  with symbol-renaming wrappers, copied layer macros, or `post_config.h`
+  `#undef` chains to keep Miryoku files "pristine". That was tried on
+  2026-11-27 and reverted: 18 files changed to remove 3 lines.
+
 ## Status
 
 Build succeeds end-to-end for `holykeebs/corne:manna-harbour_miryoku` —
@@ -49,7 +64,9 @@ userspace but not the split ones):
   drawn. Fixed with our own `oled.c` (layer-name display, added to `SRC` in
   `custom_rules.mk`) plus `SPLIT_LAYER_STATE_ENABLE` so the peripheral left
   half knows the active layer. `oled.c` has since grown into a status HUD
-  (reactive face, mods, WPM, uptime, keypress count, build info). Master-only
+  (reactive face, mods, WPM, uptime, keypress count, build info); it picks
+  the face's expression, and `face.c`/`face.h` draw it (`face_render()`,
+  rotated by `FACE_ROTATION`, default 90° CW). Master-only
   state (keypresses, WPM, mods, caps word, trackpoint direction) reaches the
   peripheral through a user RPC (`SPLIT_TRANSACTION_IDS_USER HUD_SYNC`, sent
   on change + 1 s heartbeat from `housekeeping_task_user`);
