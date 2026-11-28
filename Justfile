@@ -33,10 +33,15 @@ userspace := justfile_directory() / "miryoku-userspace"
 target := "holykeebs/corne:manna-harbour_miryoku"
 uf2 := "holykeebs_corne_manna-harbour_miryoku.uf2"
 
-keymap_bin := justfile_directory() / ".venv-keymap-drawer/bin/keymap"
+# Run via the venv's python rather than its `keymap` script: the venv was
+# created elsewhere and moved, so the script's shebang points at a dead path.
+keymap_bin := justfile_directory() / ".venv-keymap-drawer/bin/python" + " -W ignore::DeprecationWarning -m keymap_drawer"
 keymap_yaml := justfile_directory() / "miryoku-keymap.yaml"
 keymap_svg := justfile_directory() / "miryoku-keymap.svg"
 keymap_png := justfile_directory() / "miryoku-keymap.png"
+keymap_print_cfg := justfile_directory() / "miryoku-keymap-print.yaml"
+keymap_print_svg := justfile_directory() / "miryoku-keymap-print.svg"
+keymap_print_pdf := justfile_directory() / "miryoku-keymap-print.pdf"
 
 default: build
 
@@ -134,3 +139,83 @@ teardown:
 docs:
     {{ keymap_bin }} draw {{ keymap_yaml }} > {{ keymap_svg }}
     rsvg-convert -z 2 {{ keymap_svg }} -o {{ keymap_png }}
+
+# Render a printer-friendly keymap PDF from miryoku-keymap.yaml (8 layers,
+# Tap left out). Options, in any order:
+#   letter | a4      paper size (default letter)
+#   8 | 4 | 2 | 1    layers per page (default 8):
+#     8 -> 1 page,  2 columns     miryoku-keymap-print.pdf (+ .svg)
+#     4 -> 2 pages, 1 column      miryoku-keymap-print-4up.pdf
+#     2 -> 4 pages, 1 column      miryoku-keymap-print-2up.pdf
+#     1 -> 8 pages, near keycap size  miryoku-keymap-print-1up.pdf
+# Each page uses whichever orientation (portrait/landscape) fits it largest.
+# e.g. `just print`, `just print a4`, `just print 1`, `just print a4 2`.
+# Needs rsvg-convert (librsvg).
+print *opts:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    paper=letter; per_page=8
+    for o in {{ opts }}; do
+        case "$o" in
+            letter|a4) paper=$o ;;
+            1|2|4|8) per_page=$o ;;
+            *) echo "unknown option '$o' (paper: letter|a4, layers per page: 1|2|4|8)" >&2; exit 1 ;;
+        esac
+    done
+    case "$paper" in
+        letter) short=612; long=792 ;;   # 8.5 x 11 in, in pt
+        a4)     short=595; long=842 ;;   # 210 x 297 mm, in pt
+    esac
+    margin=29  # ~0.4 in
+    layers=(Base Nav Mouse Media Num Sym Fun Button)
+    pages=$(( ${#layers[@]} / per_page ))
+    cols=$(( per_page == 8 ? 2 : 1 ))
+    if [ "$per_page" = 8 ]; then
+        out={{ keymap_print_pdf }}
+    else
+        out="{{ justfile_directory() }}/miryoku-keymap-print-${per_page}up.pdf"
+    fi
+
+    tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+    svgs=()
+    for ((p = 0; p < pages; p++)); do
+        page_layers=("${layers[@]:p*per_page:per_page}")
+        # A single-column page is only one layer wide; keep its footer short
+        # enough to fit inside it.
+        if [ "$cols" = 2 ]; then
+            footer="Miryoku QWERTY · holykeebs/corne · trackpoint + buttons on Mouse layer (hold Tab) · $(date +%Y-%m-%d)"
+        else
+            footer="Miryoku QWERTY · holykeebs/corne · $(date +%Y-%m-%d)"
+        fi
+        [ "$pages" -gt 1 ] && footer="$footer · page $((p + 1))/$pages"
+        # Per-page copy of the config, so the checked-in one stays static.
+        cfg="$tmp/cfg-$p.yaml"
+        cat {{ keymap_print_cfg }} > "$cfg"
+        printf '  n_columns: %s\n  footer_text: "%s"\n' "$cols" "$footer" >> "$cfg"
+        svg="$tmp/page-$p.svg"
+        {{ keymap_bin }} -c "$cfg" draw {{ keymap_yaml }} -s "${page_layers[@]}" > "$svg"
+        svgs+=("$svg")
+    done
+    [ "$per_page" = 8 ] && cp "${svgs[0]}" {{ keymap_print_svg }}
+
+    # Every page has the same layer grid, so size from the first one: pick the
+    # orientation that lets it print biggest, fit it inside the margins
+    # (keeping aspect ratio), and centre it.
+    read -r svg_w svg_h < <(sed -n 's/.*<svg[^>]* width="\([0-9.]*\)" height="\([0-9.]*\)".*/\1 \2/p' "${svgs[0]}" | head -n1)
+    read -r page_w page_h img_w img_h left top orient < <(awk -v a="$short" -v b="$long" -v m="$margin" -v sw="$svg_w" -v sh="$svg_h" '
+        function fit(pw, ph) { s = (pw - 2*m) / sw; t = (ph - 2*m) / sh; return s < t ? s : t }
+        BEGIN {
+            if (fit(b, a) >= fit(a, b)) { pw = b; ph = a; o = "landscape" } else { pw = a; ph = b; o = "portrait" }
+            s = fit(pw, ph); w = sw * s; h = sh * s
+            printf "%d %d %.1f %.1f %.1f %.1f %s\n", pw, ph, w, h, (pw - w) / 2, (ph - h) / 2, o }')
+    rsvg-convert -f pdf --page-width "${page_w}pt" --page-height "${page_h}pt" \
+        -w "${img_w}pt" -h "${img_h}pt" --left "${left}pt" --top "${top}pt" \
+        "${svgs[@]}" -o "$out"
+    echo "==> $out ($paper, $orient, $pages page(s), $per_page layer(s) per page)"
+
+# Render every print variant (1, 2, 4 and 8 layers per page) for one paper size.
+print-all paper="letter":
+    just print {{ paper }} 8
+    just print {{ paper }} 4
+    just print {{ paper }} 2
+    just print {{ paper }} 1

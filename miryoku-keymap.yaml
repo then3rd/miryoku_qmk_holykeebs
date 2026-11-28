@@ -77,7 +77,7 @@ layers:
     - PgUp
     - End
     - ""
-    - ""
+    - { t: "", type: held }
     - ""
     - Enter
     - Bksp
@@ -116,7 +116,7 @@ layers:
     - "Wh →"
     - ""
     - ""
-    - ""
+    - { t: "", type: held }
     - Btn1
     - Btn2
     - Btn3
@@ -152,7 +152,7 @@ layers:
     - ""
     - ""
     - ""
-    - ""
+    - { t: "", type: held }
     - ""
     - ""
     - Stop
@@ -194,7 +194,7 @@ layers:
     - "0"
     - "-"
     - ""
-    - ""
+    - { t: "", type: held }
     - ""
 
   Sym:
@@ -231,7 +231,7 @@ layers:
     - "("
     - ")"
     - "_"
-    - ""
+    - { t: "", type: held }
     - ""
     - ""
 
@@ -271,7 +271,7 @@ layers:
     - Tab
     - ""
     - ""
-    - ""
+    - { t: "", type: held }
 
   Button:
     - Undo

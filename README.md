@@ -120,6 +120,28 @@ left half, and move it back to the right half when you're done.
   so it self-heals if the repo is moved or renamed. `just teardown` removes
   it.
 
+## Keymap diagram / printout
+
+```
+just docs         # miryoku-keymap.svg + .png (screen diagram)
+just print        # miryoku-keymap-print.pdf: all 8 layers on one page
+just print 4      # miryoku-keymap-print-4up.pdf: 4 layers/page, 2 pages
+just print 2      # miryoku-keymap-print-2up.pdf: 2 layers/page, 4 pages
+just print 1      # miryoku-keymap-print-1up.pdf: 1 layer/page, 8 pages (near keycap size)
+just print a4 2   # add `a4` for A4 paper (default US letter); options go in any order
+just print-all    # all four variants (`just print-all a4` for A4)
+```
+
+All of these are drawn from the hand-written `miryoku-keymap.yaml` with
+[keymap-drawer](https://github.com/caksoylar/keymap-drawer) (in
+`.venv-keymap-drawer/`) and need `rsvg-convert` (librsvg). The printouts show
+the layers in black and white, with the thumb key you hold for each layer
+shaded. Each variant picks portrait or landscape, whichever prints it
+largest.
+
+The generated PNG/PDF files are stored with [Git LFS](https://git-lfs.com/)
+(see `.gitattributes`). Run `git lfs install` once before cloning or pulling.
+
 ## What was ported
 
 - **`pointing.c`** (new) — the trackpoint port: drift-correction logic

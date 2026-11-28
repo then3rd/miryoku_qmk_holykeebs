@@ -1,0 +1,30 @@
+# keymap-drawer draw settings for the printable keymap (`just print`).
+# Layers come from miryoku-keymap.yaml; this file only changes the look:
+# two columns to fit a landscape page, flat outlined keys, and dark legends
+# that hold up on a black-and-white printer.
+draw_config:
+  n_columns: 2
+  dark_mode: false
+  append_colon_to_layer_header: false
+  separate_combo_diagrams: false
+  draw_key_sides: false
+  key_rx: 4
+  key_ry: 4
+  svg_extra_style: |
+    svg.keymap { background-color: #fff; }
+    text { fill: #000; }
+    /* miryoku-keymap.yaml turns on 3D key sides for the screen diagram, so
+       each key is an outer "side" rect plus a smaller inner rect. Flatten
+       them: outline the outer one, leave the inner one borderless. */
+    rect.key { fill: #fff; stroke: none; }
+    rect.key.side { filter: none; stroke: #777; stroke-width: 1; }
+    /* The thumb key you hold to reach each layer. */
+    rect.key.held { fill: #bbb; }
+    rect.key.side.held { stroke: #444; }
+    rect.ghost { fill: #fff; stroke: #aaa; stroke-dasharray: 4, 4; }
+    rect.trans { fill: #fff; }
+    text.key.hold, text.hold { fill: #222; font-size: 12px; }
+    text.trans { fill: #888; }
+    text.label { font-size: 18px; font-weight: bold; fill: #000; }
+    text.footer { fill: #555; font-size: 11px; }
+    rect.nav, rect.key.nav { fill: #f0f0f0; }

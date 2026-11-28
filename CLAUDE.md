@@ -109,7 +109,25 @@ repo builds with no manual clone step. This outer repo tracks the
 `miryoku-keymap.svg` and `miryoku-keymap.png` using
 [keymap-drawer](https://github.com/caksoylar/keymap-drawer) (installed in
 the `.venv-keymap-drawer/` virtualenv). The PNG step needs `rsvg-convert`
-(librsvg) on `PATH`.
+(librsvg) on `PATH`. The venv was created at another path and moved, so its
+`bin/keymap` shebang is dead; the Justfile runs `python -m keymap_drawer`
+from the venv instead.
+
+`just print [letter|a4] [8|4|2|1]` (options in any order; `just print-all
+[paper]` does every layers-per-page variant) renders printouts:
+`miryoku-keymap-print.pdf`/`.svg` for the default 8-per-page sheet,
+`miryoku-keymap-print-{4,2,1}up.pdf` for the multi-page ones. keymap-drawer
+runs once per page (`-s` with that page's layers, `n_columns` and a
+`page i/N` footer appended to a temp copy of the config), and
+`rsvg-convert` merges the page SVGs into one PDF, picking whichever
+orientation prints biggest. Single-column pages get a short footer, since the
+long one is wider than one layer and gets clipped. Each page is the same yaml drawn with the
+`miryoku-keymap-print.yaml` draw config (2 columns, flat outlined keys, dark
+legends for B&W printers, dated footer), with 8 layers (`Tap` is left out —
+it's Base without holds). The yaml's own `draw_config` overrides `-c`
+settings, which is why the print config flattens key sides with CSS rather
+than `draw_key_sides: false`. Each layer's activating thumb key is marked
+`type: held` in the yaml, so it's shaded in both outputs.
 
 `miryoku-keymap.yaml` is hand-authored (keymap-drawer can't parse Miryoku's
 `INTROSPECTION_KEYMAP_C`-generated keymap), so it is **not** derived from the
@@ -117,6 +135,13 @@ firmware — keep it in sync by hand when the layers change. It uses a
 `3x5_3` `ortho_layout` (not the exact Corne physical layout) and mirrors the
 standard Miryoku QWERTY layers plus this build's mouse-button swap (see
 above).
+
+## Git LFS
+
+`*.png` and `*.pdf` are tracked with Git LFS (`.gitattributes`). History was
+rewritten on 2026-11-27 with `git lfs migrate import --include="*.png,*.pdf"`
+to convert the old PNG commits; the pre-migration history is kept on the
+local `backup/pre-lfs` branch.
 
 ## Resolved
 
