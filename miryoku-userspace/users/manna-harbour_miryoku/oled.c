@@ -1,7 +1,7 @@
 // OLED status display for the Miryoku trackpoint build.
 //
-// The holykeebs QMK fork compiles the stock crkbd OLED code out whenever
-// POINTING_DEVICE_ENABLE is defined (keyboards/crkbd/crkbd.c), expecting its
+// The holykeebs QMK fork compiles the stock Corne OLED code out whenever
+// POINTING_DEVICE_ENABLE is defined (keyboards/holykeebs/corne/corne.c), expecting its
 // own userspace oled.c to take over — which this build doesn't use. Without
 // a replacement the driver initializes but nothing is ever drawn, so the
 // display stays blank. Only the left half has an OLED (the trackpoint

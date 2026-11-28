@@ -1,5 +1,5 @@
 # TrackPoint (Sprintek SK6707 over PS/2) ported into Miryoku
-# for a Holykeebs crkbd/rev1.
+# for a Holykeebs Corne (holykeebs/corne).
 #
 # Layout:
 #   qmk_firmware/       Holykeebs QMK fork (the actual build tree). NOT tracked
@@ -8,7 +8,7 @@
 #                        builds reproducibly.
 #   miryoku-userspace/   QMK External Userspace overlay -- the source of truth,
 #                        tracked in this repo. Holds the trackpoint port
-#                        (pointing.c/oled.c/custom_*), the crkbd/rev1 keymap
+#                        (pointing.c/oled.c/custom_*), the holykeebs/corne keymap
 #                        glue (LAYOUT_miryoku), and the qmk.json that registers
 #                        it as a valid overlay. Edit the trackpoint port here.
 #
@@ -25,13 +25,13 @@
 #   just qmk_rev=<sha> build        # some other specific commit
 # The special value "latest" means origin/{{qmk_branch}} (re-fetched each run).
 qmk_repo := "https://github.com/holykeebs/qmk_firmware"
-qmk_rev := "ac473b73b07cb154a4c4c195ddbff42147f4f54d"
+qmk_rev := "8c0653a4c1243110712fb6ab5fa8229d912403a1"
 qmk_branch := "hk-master"
 
 qmk_dir := justfile_directory() / "qmk_firmware"
 userspace := justfile_directory() / "miryoku-userspace"
-target := "crkbd/rev1:manna-harbour_miryoku"
-uf2 := "crkbd_rev1_manna-harbour_miryoku.uf2"
+target := "holykeebs/corne:manna-harbour_miryoku"
+uf2 := "holykeebs_corne_manna-harbour_miryoku.uf2"
 
 keymap_bin := justfile_directory() / ".venv-keymap-drawer/bin/keymap"
 keymap_yaml := justfile_directory() / "miryoku-keymap.yaml"
@@ -84,12 +84,41 @@ build: setup
 latest recipe="build":
     just qmk_rev=latest {{ recipe }}
 
-# Build, then flash. Put ONE half into bootloader mode (reset button, or
-# double-tap for boards wired that way) before running this -- it waits for
-# the RPI-RP2 drive to appear, copies the firmware, then waits again so you
-# can do the second half.
-flash: setup
-    cd {{ qmk_dir }} && QMK_USERSPACE={{ userspace }} command make {{ target }}:flash
+# Build, then flash `halves` halves (default 2; `just flash 1` for one).
+# For each half: waits for the RPI-RP2 bootloader drive to appear, mounts it
+# via udisksctl if nothing has auto-mounted it, copies the firmware, and
+# waits for the drive to vanish (the RP2040 reboots) before the next half.
+# Enter the bootloader by double-tapping reset, or holding the outer
+# top-row key (Q / P) while plugging in. Do the right (USB) half first.
+flash halves="2": build
+    #!/usr/bin/env bash
+    set -euo pipefail
+    uf2="{{ qmk_dir }}/{{ uf2 }}"
+    find_dev() { lsblk -nrpo PATH,LABEL | awk '$2 == "RPI-RP2" { print $1; exit }'; }
+    mountpoint_of() { lsblk -no MOUNTPOINT "$1" | sed '/^$/d' | head -n1; }
+    for i in $(seq 1 {{ halves }}); do
+        echo "==> [$i/{{ halves }}] waiting for a half in bootloader mode (RPI-RP2 drive)..."
+        dev=""
+        until [ -n "$dev" ]; do dev=$(find_dev); [ -n "$dev" ] || sleep 0.3; done
+        mnt=$(mountpoint_of "$dev")
+        if [ -z "$mnt" ]; then
+            echo "==> mounting $dev"
+            # Tolerate a race with a desktop automounter grabbing it first.
+            udisksctl mount --no-user-interaction -b "$dev" >/dev/null || true
+            mnt=$(mountpoint_of "$dev")
+        fi
+        if [ -z "$mnt" ]; then
+            echo "error: could not mount $dev (try: udisksctl mount -b $dev)" >&2
+            exit 1
+        fi
+        echo "==> flashing $uf2 -> $mnt"
+        # The RP2040 reboots as soon as the last block lands, so the flush
+        # may race the device disappearing -- that's success, not failure.
+        cp "$uf2" "$mnt/"
+        sync -f "$mnt" 2>/dev/null || true
+        while [ -n "$(find_dev)" ]; do sleep 0.3; done
+        echo "==> [$i/{{ halves }}] done"
+    done
 
 clean:
     cd {{ qmk_dir }} && QMK_USERSPACE={{ userspace }} command make clean

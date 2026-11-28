@@ -6,7 +6,7 @@
 #pragma once
 
 // Holykeebs TrackPoint module (Sprintek SK6707 over PS/2), right half of a
-// corne choc (crkbd/rev1, RP2040). Pin/mode choices carried over from
+// corne choc (holykeebs/corne, RP2040). Pin/mode choices carried over from
 // https://github.com/holykeebs/qmk-userspace users/holykeebs/config.h,
 // which documents this exact module.
 
@@ -32,7 +32,7 @@
 #define PS2_MOUSE_INVERT_X
 #define PS2_MOUSE_INVERT_Y
 
-// Split transport: on the Sea-Picro/holykeebs crkbd the TRRS data line is
+// Split transport: on the Sea-Picro/holykeebs Corne the TRRS data line is
 // GP1. Without this the promicro-RP2040 default (GP0) is used, which is this
 // board's WS2812 RGB pin — the halves never talk.
 #define SERIAL_USART_TX_PIN GP1

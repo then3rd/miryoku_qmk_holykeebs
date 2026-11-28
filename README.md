@@ -1,4 +1,4 @@
-Holykeebs Corne Choc (crkbd/rev1) split keyboard running Miryoku, with the
+Holykeebs Corne Choc (`holykeebs/corne`) split keyboard running Miryoku, with the
 Holykeebs TrackPoint module (Sprintek SK6707, PS/2, mounted on the right half)
 ported in so it drives real cursor motion through Miryoku's existing
 `U_MOUSE` layer.
@@ -16,15 +16,19 @@ ported in so it drives real cursor motion through Miryoku's existing
   (`pointing.c`) and OLED code (`oled.c`) — edit it here. It also carries the
   bits an external overlay needs that don't belong in the userspace itself:
   - `qmk.json` — registers this directory as a valid overlay
-    (`userspace_version` + a `build_targets` entry; QMK's schema requires
-    hyphen-free keymap names in `build_targets`, so it points at the
-    pre-existing `via` keymap rather than `manna-harbour_miryoku` — this
-    doesn't affect what actually gets built).
-  - `keyboards/crkbd/keymaps/manna-harbour_miryoku/` — `config.h` defining
-    `LAYOUT_miryoku(...)` in terms of crkbd's native `LAYOUT_split_3x5_3`
-    (Miryoku expects every keyboard to provide this macro), plus a
-    copyright-header-only `keymap.c` stub (Miryoku generates the real keymap
-    via its `INTROSPECTION_KEYMAP_C` mechanism).
+    (`userspace_version` + an empty `build_targets`). QMK's schema rejects
+    hyphens in keymap names there, and if `qmk.json` fails validation QMK
+    silently ignores the whole overlay (the build then can't find the
+    keymap). So `manna-harbour_miryoku` isn't listed; the `Justfile` passes
+    the target itself.
+  - `keyboards/holykeebs/corne/keymaps/manna-harbour_miryoku/` — `config.h`
+    defining `LAYOUT_miryoku(...)` in terms of the board's native
+    `LAYOUT_split_3x5_3` (Miryoku expects every keyboard to provide this
+    macro), a copyright-header-only `keymap.c` stub (Miryoku generates the
+    real keymap via its `INTROSPECTION_KEYMAP_C` mechanism), and a `rules.mk`
+    that sets `USER_NAME = manna-harbour_miryoku`. The board's own `rules.mk`
+    forces `USER_NAME = holykeebs`, which would otherwise pull in the
+    Holykeebs userspace instead of Miryoku.
 
 ## Building / flashing
 
@@ -63,7 +67,7 @@ plugged into the left half, the keymap mirrors and the trackpoint won't run.
 **Only the left half has an OLED** — the trackpoint occupies the right
 half's OLED spot (its PS/2 lines use the same GP2/GP3 pins as the OLED I2C
 bus). The left OLED shows the active Miryoku layer, rendered by the
-userspace's own `oled.c`: the holykeebs QMK fork compiles the stock crkbd
+userspace's own `oled.c`: the holykeebs QMK fork compiles the stock Corne
 OLED code out whenever a pointing device is enabled, so without this file
 the display initializes but stays blank.
 
@@ -73,11 +77,17 @@ overlay used for other Holykeebs boards.
 
 ### Flashing a split board
 
-`just flash` waits for a device in bootloader mode (the `RPI-RP2` mass
-storage drive), copies the firmware, then waits again. Put one half into
-bootloader mode (reset button / boot-select per that half's reset method),
-let it flash, then repeat for the other half — no need to re-run the
-command, it keeps waiting between halves.
+`just flash` builds, then waits for a half in bootloader mode (the `RPI-RP2`
+mass storage drive), mounts it with `udisksctl` if nothing else has
+auto-mounted it, copies the firmware, and waits for the half to reboot. It
+then does the same for the second half, so you only run the command once.
+Use `just flash 1` to flash a single half.
+
+To enter the bootloader on a half, double-tap its reset button quickly, or
+hold the outer top-row key (Q on the left, P on the right) while plugging
+USB into that half. On the right (USB) half you can also hold Nav and
+double-tap Boot. Flash the right half first, then move the cable to the
+left half, and move it back to the right half when you're done.
 
 ### First-time setup
 
@@ -111,7 +121,7 @@ command, it keeps waiting between halves.
   Miryoku's old keycode names to this QMK fork's renamed ones.
 - **`custom_rules.mk`** — enables `POINTING_DEVICE_ENABLE` / `PS2_ENABLE` /
   `PS2_DRIVER=vendor`, adds `pointing.c` to `SRC`, and sets
-  `SERIAL_DRIVER = vendor` (`crkbd/rev1` has no soft-serial pin wired — it's
+  `SERIAL_DRIVER = vendor` (`holykeebs/corne` has no soft-serial pin wired — it's
   built to always take the vendor PIO driver, normally set by
   `users/holykeebs/rules.mk`, which isn't in play when building Miryoku).
 

@@ -1,7 +1,7 @@
 # Copyright 2019 Manna Harbour
 # https://github.com/manna-harbour/miryoku
 
-# crkbd/rev1 (RP2040, Holykeebs) has no soft-serial pin wired for split
+# holykeebs/corne (RP2040) has no soft-serial pin wired for split
 # transport -- it's built to always take SERIAL_DRIVER=vendor, normally set by
 # users/holykeebs/rules.mk. Set it here too since we're not using USER_NAME=holykeebs.
 SERIAL_DRIVER = vendor
@@ -19,7 +19,7 @@ PS2_ENABLE = yes
 PS2_DRIVER = vendor
 SRC += users/manna-harbour_miryoku/pointing.c
 
-# The holykeebs fork compiles the stock crkbd OLED code out when a pointing
+# The holykeebs fork compiles the stock Corne OLED code out when a pointing
 # device is enabled (its own userspace normally takes over) -- provide our
 # own layer-status renderer for the left half's OLED.
 SRC += users/manna-harbour_miryoku/oled.c

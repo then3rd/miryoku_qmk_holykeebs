@@ -5,7 +5,7 @@
 
 #pragma once
 
-// crkbd/rev1 (RP2040, Holykeebs) has a native 3x5+3 layout matching Miryoku's
+// holykeebs/corne (RP2040) has a native 3x5+3 layout matching Miryoku's
 // generic shape exactly, so no XXX padding is needed.
 #define LAYOUT_miryoku(\
      K00, K01, K02, K03, K04,                K05, K06, K07, K08, K09,\

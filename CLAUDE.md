@@ -1,11 +1,28 @@
 Trackpoint (Sprintek SK6707, PS/2) ported into Miryoku for a Holykeebs
-crkbd/rev1. See [README.md](README.md) for layout, build, and flash
+Corne (`holykeebs/corne`). See [README.md](README.md) for layout, build, and flash
 instructions (`just build` / `just flash`).
 
 ## Status
 
-Build succeeds end-to-end for `crkbd/rev1:manna-harbour_miryoku` — verified
-via both a direct `make` invocation and `just build`.
+Build succeeds end-to-end for `holykeebs/corne:manna-harbour_miryoku` —
+verified via `just build` against the pinned `qmk_rev` (hk-master
+`8c0653a4c1`, bumped 2026-11-27).
+
+That bump crossed the fork's "move the holykeebs Corne to
+keyboards/holykeebs/corne" refactor: `keyboards/crkbd` went back to stock
+upstream (whose `crkbd/rev1` is not this RP2040 board), so the target moved
+from `crkbd/rev1` to `holykeebs/corne` (same matrix, USB VID/PID and
+layout). Two consequences for the overlay:
+
+- The keymap glue lives at
+  `miryoku-userspace/keyboards/holykeebs/corne/keymaps/manna-harbour_miryoku/`
+  and gained a `rules.mk` with `USER_NAME = manna-harbour_miryoku` — the new
+  board `rules.mk` forces `USER_NAME = holykeebs`; the keymap's `rules.mk`
+  is read later and wins.
+- `qmk.json` must pass QMK's schema or the whole overlay is silently
+  ignored (symptom: make treats the keymap name as a target and builds every
+  in-tree keymap). Keymap names with `-` are invalid in `build_targets`, so
+  it's left empty.
 
 First on-hardware test (2026-07-07) failed three ways — left-half keys dead,
 trackpoint dead, OLEDs dead — all traced to missing split-transport/
@@ -25,9 +42,9 @@ userspace but not the split ones):
   into the right half.
 - OLED (only the left half has one; the trackpoint occupies the right
   half's spot): `OLED_ENABLE` comes from the keyboard-level `"oled": true`
-  in `keyboards/crkbd/info.json`, but the holykeebs fork compiles the stock
-  crkbd OLED rendering out whenever `POINTING_DEVICE_ENABLE` is defined
-  (`keyboards/crkbd/crkbd.c`), expecting its own userspace `oled.c` — which
+  in the board's `keyboard.json`, but the holykeebs fork compiles the stock
+  Corne OLED rendering out whenever `POINTING_DEVICE_ENABLE` is defined
+  (now `keyboards/holykeebs/corne/corne.c`), expecting its own userspace `oled.c` — which
   this build doesn't use. So the driver initialized but nothing was ever
   drawn. Fixed with our own `oled.c` (layer-name display, added to `SRC` in
   `custom_rules.mk`) plus `SPLIT_LAYER_STATE_ENABLE` so the peripheral left
@@ -89,7 +106,7 @@ the `.venv-keymap-drawer/` virtualenv). The PNG step needs `rsvg-convert`
 `miryoku-keymap.yaml` is hand-authored (keymap-drawer can't parse Miryoku's
 `INTROSPECTION_KEYMAP_C`-generated keymap), so it is **not** derived from the
 firmware — keep it in sync by hand when the layers change. It uses a
-`3x5_3` `ortho_layout` (not the exact crkbd physical layout) and mirrors the
+`3x5_3` `ortho_layout` (not the exact Corne physical layout) and mirrors the
 standard Miryoku QWERTY layers plus this build's mouse-button swap (see
 above).
 
