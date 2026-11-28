@@ -66,10 +66,23 @@ plugged into the left half, the keymap mirrors and the trackpoint won't run.
 
 **Only the left half has an OLED** — the trackpoint occupies the right
 half's OLED spot (its PS/2 lines use the same GP2/GP3 pins as the OLED I2C
-bus). The left OLED shows the active Miryoku layer, rendered by the
-userspace's own `oled.c`: the holykeebs QMK fork compiles the stock Corne
-OLED code out whenever a pointing device is enabled, so without this file
-the display initializes but stays blank.
+bus). The left OLED is a status display rendered by the userspace's own
+`oled.c` (the holykeebs QMK fork compiles the stock Corne OLED code out
+whenever a pointing device is enabled, so without this file the display
+initializes but stays blank):
+
+- a reactive face: it smiles while you type, grins when you type fast,
+  shouts during Caps Word / Caps Lock, follows the trackpoint with its eyes,
+  winks on the Fun layer, blinks now and then, and dozes off after 20 s idle
+- active layer, with held/one-shot mods (`S C A G`) shown inverted
+- WPM with a bar graph
+- uptime (the keyboard has no clock, so it can't show the time of day)
+- a line that rotates every 3 s between keypresses since power-on, build
+  date/time, QMK commit, and userspace commit (`*` = built from uncommitted
+  changes)
+
+The left half is the split peripheral, so the master (right) half sends its
+state over the TRRS link (a user split RPC, `HUD_SYNC`).
 
 No global `qmk config` changes are made — `QMK_USERSPACE` is passed
 per-invocation, so this won't interfere with the `holykeebs-userspace`

@@ -74,6 +74,11 @@ static void trackpoint_drift_detection(report_mouse_t *mouse_report) {
 #        define TRACKPOINT_SENSITIVITY 1.0
 #    endif
 
+#    ifdef OLED_ENABLE
+// oled.c: lets the OLED face follow the trackpoint with its eyes.
+void miryoku_hud_pointer(int16_t x, int16_t y);
+#    endif
+
 report_mouse_t pointing_device_task_user(report_mouse_t mouse_report) {
     trackpoint_drift_detection(&mouse_report);
 
@@ -81,6 +86,10 @@ report_mouse_t pointing_device_task_user(report_mouse_t mouse_report) {
         mouse_report.x = (mouse_xy_report_t)CONSTRAIN_HID_XY((int32_t)(mouse_report.x * TRACKPOINT_SENSITIVITY));
         mouse_report.y = (mouse_xy_report_t)CONSTRAIN_HID_XY((int32_t)(mouse_report.y * TRACKPOINT_SENSITIVITY));
     }
+
+#    ifdef OLED_ENABLE
+    miryoku_hud_pointer(mouse_report.x, mouse_report.y);
+#    endif
 
     return mouse_report;
 }

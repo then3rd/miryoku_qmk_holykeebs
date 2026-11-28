@@ -55,6 +55,13 @@
 // show the active layer there.
 #define SPLIT_LAYER_STATE_ENABLE
 
+// oled.c's status display: sync input activity so the left OLED knows when
+// you're idle (the face dozes off, and the screen times out correctly even
+// when only the right half is being used), and a user RPC through which the
+// master pushes keystrokes / WPM / mods / caps word / trackpoint motion.
+#define SPLIT_ACTIVITY_ENABLE
+#define SPLIT_TRANSACTION_IDS_USER HUD_SYNC
+
 // Parity with holykeebs: don't clamp high trackpoint deltas.
 #define MOUSE_EXTENDED_REPORT
 #define WHEEL_EXTENDED_REPORT

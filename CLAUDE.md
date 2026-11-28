@@ -48,7 +48,15 @@ userspace but not the split ones):
   this build doesn't use. So the driver initialized but nothing was ever
   drawn. Fixed with our own `oled.c` (layer-name display, added to `SRC` in
   `custom_rules.mk`) plus `SPLIT_LAYER_STATE_ENABLE` so the peripheral left
-  half knows the active layer. Note the fork's `ps2_mouse.c` skips PS/2 init
+  half knows the active layer. `oled.c` has since grown into a status HUD
+  (reactive face, mods, WPM, uptime, keypress count, build info). Master-only
+  state (keypresses, WPM, mods, caps word, trackpoint direction) reaches the
+  peripheral through a user RPC (`SPLIT_TRANSACTION_IDS_USER HUD_SYNC`, sent
+  on change + 1 s heartbeat from `housekeeping_task_user`);
+  `SPLIT_ACTIVITY_ENABLE` drives the idle/sleep face and the OLED timeout.
+  `oled.c` owns `process_record_user`/`keyboard_post_init_user`/
+  `housekeeping_task_user` — extend those there rather than redefining them.
+  `pointing.c` calls `miryoku_hud_pointer()` for the eye-tracking. Note the fork's `ps2_mouse.c` skips PS/2 init
   on the non-master half (`side_has_trackpoint()`), so GP2/GP3 are never
   seized on the left — no pin hand-back needed (an earlier attempt at one
   was a no-op and has been removed).

@@ -24,3 +24,6 @@ SRC += users/manna-harbour_miryoku/pointing.c
 # own layer-status renderer for the left half's OLED.
 SRC += users/manna-harbour_miryoku/oled.c
 
+# Typing speed for the OLED's WPM readout and the face's mood.
+WPM_ENABLE = yes
+
