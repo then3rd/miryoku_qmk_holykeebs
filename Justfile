@@ -69,18 +69,9 @@ deps:
     echo "==> syncing qmk_firmware submodules"
     git submodule update --init --recursive
 
-# One-time (idempotent): symlink users/manna-harbour_miryoku into
-# qmk_firmware/users/. GNU Make's `include` doesn't follow VPATH for
-# Miryoku's own nested `include users/manna-harbour_miryoku/custom_rules.mk`
-# line, so the directory needs to physically exist under qmk_firmware/users/
-# too, not just in the overlay.
-setup: deps
-    mkdir -p {{ qmk_dir }}/users
-    ln -sfn {{ userspace }}/users/manna-harbour_miryoku {{ qmk_dir }}/users/manna-harbour_miryoku
-
 # Compile the firmware. Produces {{uf2}} in both qmk_firmware/ and
 # miryoku-userspace/.
-build: setup
+build: deps
     cd {{ qmk_dir }} && QMK_USERSPACE={{ userspace }} command make {{ target }}
 
 # Build against the current tip of {{qmk_branch}} instead of the pinned
@@ -128,10 +119,6 @@ flash halves="2": build
 clean:
     cd {{ qmk_dir }} && QMK_USERSPACE={{ userspace }} command make clean
     rm -f {{ qmk_dir }}/{{ uf2 }} {{ userspace }}/{{ uf2 }}
-
-# Remove the setup symlink (leaves miryoku-userspace/qmk_firmware untouched).
-teardown:
-    rm -f {{ qmk_dir }}/users/manna-harbour_miryoku
 
 # Render the layout diagram from miryoku-keymap.yaml into .svg and .png
 # using keymap-drawer (installed in .venv-keymap-drawer/). The PNG step

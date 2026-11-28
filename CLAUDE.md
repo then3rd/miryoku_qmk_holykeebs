@@ -11,7 +11,7 @@ instructions (`just build` / `just flash`).
   `custom_rules.mk` are Miryoku's designated customization files (upstream
   ships them empty), so put settings there directly. New source files sit
   beside `oled.c`/`pointing.c` and are added to `SRC` in `custom_rules.mk`.
-- **A direct one-line edit to a Miryoku file beats a workaround.** The three
+- **A direct one-line edit to a Miryoku file beats a workaround.** The four
   existing edits (see "Files changed") are the right fix. Don't replace them
   with symbol-renaming wrappers, copied layer macros, or `post_config.h`
   `#undef` chains to keep Miryoku files "pristine". That was tried on
@@ -100,6 +100,11 @@ userspace but not the split ones):
 - **`config.h`** (core file, necessary edit) — removed
   `#define IGNORE_MOD_TAP_INTERRUPT`, which is gone upstream and now
   hard-errors if defined.
+- **`rules.mk`** (core file, necessary edit) — the two `include
+  users/manna-harbour_miryoku/…` lines now use `$(USER_PATH)/…`. Make's
+  `include` ignores `VPATH`, so the QMK-root-relative path only worked via a
+  symlink inside `qmk_firmware/users/`; `USER_PATH` already points at the
+  overlay, so `qmk_firmware/` stays untouched.
 - **`miryoku_babel/miryoku_layer_alternatives.h`** (core file, deliberate
   layout tweak — *not* a compat fix) — swapped the first two right-thumb
   keys of the active `MOUSE` layer from `KC_BTN2, KC_BTN1` to
@@ -165,10 +170,9 @@ local `backup/pre-lfs` branch.
 - **Global qmk config**: not needed. `QMK_USERSPACE` is passed
   per-invocation by the Justfile, so no global `qmk config` state is set —
   confirmed this doesn't clobber the separate holykeebs-userspace workflow.
-- **Symlink**: `qmk_firmware/users/manna-harbour_miryoku` →
-  `miryoku-userspace/users/manna-harbour_miryoku` is now created/removed by
-  `just setup` / `just teardown` (documented in the README), rather than
-  being an ad hoc untracked addition.
+- **Symlink**: no longer needed. The old `just setup` symlink into
+  `qmk_firmware/users/` was replaced by the `$(USER_PATH)` edit in
+  `rules.mk` (see "Files changed"); `setup`/`teardown` are gone.
 
 ## Still to verify on hardware
 

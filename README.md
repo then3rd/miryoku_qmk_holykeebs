@@ -104,21 +104,11 @@ left half, and move it back to the right half when you're done.
 
 ### First-time setup
 
-`just build`/`just flash` both depend on `setup`, which itself depends on
-`deps`:
-
-- **`deps`** clones the pinned `qmk_firmware` (see above) if it's missing,
-  checks out the pinned commit, and runs `git submodule update --init
-  --recursive`. Idempotent — safe to re-run.
-- **`setup`** symlinks `qmk_firmware/users/manna-harbour_miryoku` → the
-  overlay's copy. This is needed because GNU Make's `include` directive
-  doesn't consult `VPATH` for missing files, and Miryoku's own `rules.mk`
-  does `include users/manna-harbour_miryoku/custom_rules.mk` as a path
-  relative to the QMK root rather than to itself — so that directory has to
-  physically exist under `qmk_firmware/users/` even when building from an
-  external overlay. The link is (re)pointed on every `setup` with `ln -sfn`,
-  so it self-heals if the repo is moved or renamed. `just teardown` removes
-  it.
+`just build`/`just flash` both depend on **`deps`**, which clones the pinned
+`qmk_firmware` (see above) if it's missing, checks out the pinned commit, and
+runs `git submodule update --init --recursive`. Idempotent — safe to re-run.
+Nothing is added to `qmk_firmware/`: the overlay is passed in via
+`QMK_USERSPACE` on each invocation.
 
 ## Keymap diagram / printout
 
@@ -169,6 +159,9 @@ being built against a current QMK tree:
   requires an actual array type).
 - **`config.h`** — removed `#define IGNORE_MOD_TAP_INTERRUPT`, which no
   longer exists upstream and now hard-errors if defined.
+- **`rules.mk`** — the `include users/manna-harbour_miryoku/…` lines use
+  `$(USER_PATH)/…` instead, so the overlay builds without a symlink in
+  `qmk_firmware/users/`.
 
 ## To verify on hardware
 
