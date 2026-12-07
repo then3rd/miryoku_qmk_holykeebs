@@ -224,6 +224,12 @@ bool oled_task_user(void) {
         put(0, 1, buf, OLED_DISPLAY_WIDTH / OLED_FONT_WIDTH, false);
         return false;
     }
+    // Any dirty render calls oled_on(), which re-arms QMK's timeout, and the
+    // uptime/blink redraw every second, so the timeout would never fire.
+    if (last_input_activity_elapsed() > OLED_TIMEOUT) {
+        oled_off();
+        return false;
+    }
     uint8_t layer = get_highest_layer(layer_state | default_layer_state);
     face_render(pick_face(layer), hud.dx, hud.dy);
     render_layer_and_mods(layer);
