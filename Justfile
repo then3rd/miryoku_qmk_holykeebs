@@ -40,8 +40,7 @@ keymap_yaml := justfile_directory() / "miryoku-keymap.yaml"
 keymap_svg := justfile_directory() / "miryoku-keymap.svg"
 keymap_png := justfile_directory() / "miryoku-keymap.png"
 keymap_print_cfg := justfile_directory() / "miryoku-keymap-print.yaml"
-keymap_print_svg := justfile_directory() / "miryoku-keymap-print.svg"
-keymap_print_pdf := justfile_directory() / "miryoku-keymap-print.pdf"
+i3_yaml := justfile_directory() / "i3-keymap.yaml"
 
 default: build
 
@@ -132,6 +131,8 @@ docs:
 # Render a printer-friendly keymap PDF from miryoku-keymap.yaml (8 layers,
 # Tap left out). Options, in any order:
 #   letter | a4      paper size (default letter)
+#   i3               the i3/rofi/polybar cheat sheet (i3-keymap.yaml) instead,
+#                    as i3-keymap-print*.pdf
 #   8 | 4 | 2 | 1    layers per page (default 8):
 #     8 -> 1 page,  2 columns     miryoku-keymap-print.pdf (+ .svg)
 #     4 -> 2 pages, 1 column      miryoku-keymap-print-4up.pdf
@@ -143,12 +144,13 @@ docs:
 print *opts:
     #!/usr/bin/env bash
     set -euo pipefail
-    paper=letter; per_page=8
+    paper=letter; per_page=8; set=miryoku
     for o in {{ opts }}; do
         case "$o" in
             letter|a4) paper=$o ;;
             1|2|4|8) per_page=$o ;;
-            *) echo "unknown option '$o' (paper: letter|a4, layers per page: 1|2|4|8)" >&2; exit 1 ;;
+            i3) set=i3 ;;
+            *) echo "unknown option '$o' (paper: letter|a4, layers per page: 1|2|4|8, i3)" >&2; exit 1 ;;
         esac
     done
     case "$paper" in
@@ -156,14 +158,19 @@ print *opts:
         a4)     short=595; long=842 ;;   # 210 x 297 mm, in pt
     esac
     margin=29  # ~0.4 in
-    layers=(Base Nav Mouse Media Num Sym Fun Button)
+    if [ "$set" = i3 ]; then
+        yaml={{ i3_yaml }}; title="i3 · rofi · polybar on Miryoku"
+        note="shaded = hold · Super = A or ' (on the other hand from the key you tap)"
+        mapfile -t layers < <({{ justfile_directory() }}/.venv-keymap-drawer/bin/python -c 'import sys, yaml; print(*yaml.safe_load(open(sys.argv[1]))["layers"], sep="\n")' "$yaml")
+    else
+        yaml={{ keymap_yaml }}; title="Miryoku QWERTY"
+        note="holykeebs/corne · trackpoint + buttons on Mouse layer (hold Tab)"
+        layers=(Base Nav Mouse Media Num Sym Fun Button)
+    fi
+    stem="{{ justfile_directory() }}/$set-keymap-print"
     pages=$(( ${#layers[@]} / per_page ))
     cols=$(( per_page == 8 ? 2 : 1 ))
-    if [ "$per_page" = 8 ]; then
-        out={{ keymap_print_pdf }}
-    else
-        out="{{ justfile_directory() }}/miryoku-keymap-print-${per_page}up.pdf"
-    fi
+    if [ "$per_page" = 8 ]; then out="$stem.pdf"; else out="$stem-${per_page}up.pdf"; fi
 
     tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
     svgs=()
@@ -172,9 +179,9 @@ print *opts:
         # A single-column page is only one layer wide; keep its footer short
         # enough to fit inside it.
         if [ "$cols" = 2 ]; then
-            footer="Miryoku QWERTY · holykeebs/corne · trackpoint + buttons on Mouse layer (hold Tab) · $(date +%Y-%m-%d)"
+            footer="$title · $note · $(date +%Y-%m-%d)"
         else
-            footer="Miryoku QWERTY · holykeebs/corne · $(date +%Y-%m-%d)"
+            footer="$title · holykeebs/corne · $(date +%Y-%m-%d)"
         fi
         [ "$pages" -gt 1 ] && footer="$footer · page $((p + 1))/$pages"
         # Per-page copy of the config, so the checked-in one stays static.
@@ -182,10 +189,10 @@ print *opts:
         cat {{ keymap_print_cfg }} > "$cfg"
         printf '  n_columns: %s\n  footer_text: "%s"\n' "$cols" "$footer" >> "$cfg"
         svg="$tmp/page-$p.svg"
-        {{ keymap_bin }} -c "$cfg" draw {{ keymap_yaml }} -s "${page_layers[@]}" > "$svg"
+        {{ keymap_bin }} -c "$cfg" draw "$yaml" -s "${page_layers[@]}" > "$svg"
         svgs+=("$svg")
     done
-    [ "$per_page" = 8 ] && cp "${svgs[0]}" {{ keymap_print_svg }}
+    [ "$per_page" = 8 ] && cp "${svgs[0]}" "$stem.svg"
 
     # Every page has the same layer grid, so size from the first one: pick the
     # orientation that lets it print biggest, fit it inside the margins
@@ -203,8 +210,8 @@ print *opts:
     echo "==> $out ($paper, $orient, $pages page(s), $per_page layer(s) per page)"
 
 # Render every print variant (1, 2, 4 and 8 layers per page) for one paper size.
-print-all paper="letter":
-    just print {{ paper }} 8
-    just print {{ paper }} 4
-    just print {{ paper }} 2
-    just print {{ paper }} 1
+print-all *opts:
+    just print {{ opts }} 8
+    just print {{ opts }} 4
+    just print {{ opts }} 2
+    just print {{ opts }} 1

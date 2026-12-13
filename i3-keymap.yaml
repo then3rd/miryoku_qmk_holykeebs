@@ -1,0 +1,323 @@
+# Desktop cheat sheet: the i3 / rofi / polybar bindings from arch-install
+# (home/dot_config/i3/config, rofi defaults, polybar/config.ini) drawn on the
+# Miryoku layout. Hand-authored like miryoku-keymap.yaml -- keep in sync by
+# hand when either side changes. Rendered by `just print i3`.
+#
+# Each "layer" is a chord: shaded keys are the ones to hold. Legends:
+#   center = action, top = same with the extra modifier named in the layer
+#   title, bottom = what holding that key gives (or which thumb key it is).
+# Super is a home-row hold (A or '); use the one on the other hand from the
+# key you tap.
+
+layout:
+  ortho_layout: { split: true, rows: 3, columns: 5, thumbs: 3 }
+
+draw_config:
+  append_colon_to_layer_header: false
+  separate_combo_diagrams: false
+  draw_key_sides: true
+
+layers:
+  "Super: hold A or ' (top: +Shift)":
+    - { s: kill }
+    - { t: tabbed }
+    - { t: "split\ntoggle", s: power }
+    - { t: resize, s: restart }
+    - { s: theme }
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - { t: parent, h: Super, type: held }
+    - { t: stacked }
+    - { t: rofi }
+    - { t: "full\nscreen", h: Shift }
+    - ""
+    - { t: "split\nhoriz" }
+    - { t: "focus←", s: "move ←", h: Shift }
+    - { t: "focus↓", s: "move ↓" }
+    - { t: "focus↑", s: "move ↑" }
+    - { t: "focus→", s: "move →", h: Super, type: held }
+    - ""
+    - ""
+    - { s: reload }
+    - { t: "split\nvert" }
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - { t: "key\nlist" }
+    - ""
+    - { t: "⇄float", s: floating, h: Space }
+    - { t: windows, h: Tab }
+    - { t: terminal, h: Enter }
+    - ""
+    - ""
+
+  "Super+Nav: hold Space, then A (top: +Shift)":
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - { h: Super, type: held }
+    - ""
+    - ""
+    - { h: Shift }
+    - ""
+    - ""
+    - { t: "focus←", s: "move ←" }
+    - { t: "focus↓", s: "move ↓" }
+    - { t: "focus↑", s: "move ↑" }
+    - { t: "focus→", s: "move →" }
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - { h: Space, type: held }
+    - ""
+    - ""
+    - ""
+    - ""
+
+  "Workspaces: hold Bksp, then ' (top: +Shift; again: back)":
+    - ""
+    - { t: ws 7, s: win → 7 }
+    - { t: ws 8, s: win → 8 }
+    - { t: ws 9, s: win → 9 }
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - { t: ws 4, s: win → 4 }
+    - { t: ws 5, s: win → 5 }
+    - { t: ws 6, s: win → 6 }
+    - ""
+    - ""
+    - { h: Shift }
+    - ""
+    - ""
+    - { h: Super, type: held }
+    - ""
+    - { t: ws 1, s: win → 1 }
+    - { t: ws 2, s: win → 2 }
+    - { t: ws 3, s: win → 3 }
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - { t: ws 10, s: win → 10 }
+    - ""
+    - ""
+    - { h: Bksp, type: held }
+    - ""
+
+  "Resize: Super+R, hold Space (or plain JKL')":
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - { t: "width\n−" }
+    - { t: "height\n+" }
+    - { t: "height\n−" }
+    - { t: "width\n+" }
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - { t: done, h: Esc }
+    - { h: Space, type: held }
+    - ""
+    - { t: done, h: Enter }
+    - ""
+    - ""
+
+  "Mouse & polybar: hold Tab (top: +Super)":
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - { h: Super, type: held }
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - { t: "Ms ←" }
+    - { t: "Ms ↓" }
+    - { t: "Ms ↑" }
+    - { t: "Ms →" }
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - { t: "Wh ←" }
+    - { t: "Wh ↓", h: "bar: ws +1" }
+    - { t: "Wh ↑", h: "bar: ws −1" }
+    - { t: "Wh →" }
+    - ""
+    - ""
+    - { h: Tab, type: held }
+    - { t: left, s: move win, h: Btn1 }
+    - { t: right, s: resize, h: Btn2 }
+    - { t: middle, h: Btn3 }
+
+  "Media: hold Esc (vol/mute via i3, ±10%)":
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - { t: prev }
+    - { t: "vol −" }
+    - { t: "vol +" }
+    - { t: next }
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - { h: Esc, type: held }
+    - ""
+    - ""
+    - { t: stop }
+    - { t: "play /\npause" }
+    - { t: mute }
+
+  "Ctrl+Alt: hold S+D (or K+L)":
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - { h: Alt, type: held }
+    - { h: Ctrl, type: held }
+    - ""
+    - ""
+    - ""
+    - ""
+    - { h: Ctrl }
+    - { t: lock, h: Alt }
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - { t: "screen\nshot", h: Space }
+    - ""
+    - ""
+    - ""
+    - ""
+
+  "Rofi, after Super+D (top: +Ctrl)":
+    - ""
+    - { t: W, s: clear }
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - { t: P, s: "row ↑" }
+    - ""
+    - ""
+    - { h: Ctrl, type: held }
+    - ""
+    - { t: G, s: cancel }
+    - ""
+    - { t: J, s: accept }
+    - { h: Ctrl }
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - { t: N, s: "row ↓" }
+    - { t: M, s: accept }
+    - ""
+    - ""
+    - ""
+    - { t: cancel, h: Esc }
+    - ""
+    - { t: next, s: next mode, h: Tab }
+    - { t: launch, s: as typed, h: Enter }
+    - { t: delete, s: del word, h: Bksp }
+    - ""

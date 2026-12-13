@@ -168,6 +168,12 @@ firmware — keep it in sync by hand when the layers change. It uses a
 standard Miryoku QWERTY layers plus this build's mouse-button swap (see
 above).
 
+`just print i3 [...]` draws `i3-keymap.yaml` instead (same options, outputs
+`i3-keymap-print*.pdf`, every layer in the file): a cheat sheet of the i3/
+rofi/polybar bindings from `~/repos/arch-install` (`home/dot_config/i3/config`,
+rofi defaults, `polybar/config.ini`), one "layer" per chord. Also
+hand-authored — update it when those configs or the Miryoku layers change.
+
 ## Git LFS
 
 `*.png` and `*.pdf` are tracked with Git LFS (`.gitattributes`). History was

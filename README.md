@@ -131,13 +131,16 @@ just print 2      # miryoku-keymap-print-2up.pdf: 2 layers/page, 4 pages
 just print 1      # miryoku-keymap-print-1up.pdf: 1 layer/page, 8 pages (near keycap size)
 just print a4 2   # add `a4` for A4 paper (default US letter); options go in any order
 just print-all    # all four variants (`just print-all a4` for A4)
+just print i3     # i3-keymap-print.pdf: i3/rofi/polybar cheat sheet (takes the same options)
 ```
 
 All of these are drawn from the hand-written `miryoku-keymap.yaml` with
 [keymap-drawer](https://github.com/caksoylar/keymap-drawer) (in
 `.venv-keymap-drawer/`) and need `rsvg-convert` (librsvg). The printouts show
 the layers in black and white, with the thumb key you hold for each layer
-shaded. Each variant picks portrait or landscape, whichever prints it
+shaded. The `i3` sheet comes from `i3-keymap.yaml` instead: one diagram per
+chord (Super, Super+Nav, workspaces, resize, mouse/polybar, media, Ctrl+Alt,
+rofi), with the keys to hold shaded and each key labelled with what it does. Each variant picks portrait or landscape, whichever prints it
 largest.
 
 The generated PNG/PDF files are stored with [Git LFS](https://git-lfs.com/)
