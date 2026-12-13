@@ -151,7 +151,9 @@ The generated PNG/PDF files are stored with [Git LFS](https://git-lfs.com/)
 - **`pointing.c`** (new) — the trackpoint port: drift-correction logic
   adapted from Holykeebs' own `users/holykeebs/trackpoint.c`, feeding real
   cursor motion through `pointing_device_task_user()` into Miryoku's
-  existing `U_MOUSE` layer (buttons/scroll already worked there).
+  existing `U_MOUSE` layer (buttons/scroll already worked there). Holding
+  Nav (Space) turns stick motion into scrolling
+  (`TRACKPOINT_SCROLL_DIVISOR` sets the speed).
 - **`custom_config.h`** — PS/2 pin config (GP2/GP3, shared with the OLED's
   I2C on this board), remote-mode/init-delay tuning,
   `PS2_MOUSE_INVERT_X`/`PS2_MOUSE_INVERT_Y`, `SPLIT_POINTING_ENABLE` /

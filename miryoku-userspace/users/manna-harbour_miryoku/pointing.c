@@ -10,6 +10,7 @@
 // for the full history window are drift and get zeroed too.
 
 #include QMK_KEYBOARD_H
+#include "manna-harbour_miryoku.h"
 
 #ifdef POINTING_DEVICE_ENABLE
 
@@ -74,6 +75,12 @@ static void trackpoint_drift_detection(report_mouse_t *mouse_report) {
 #        define TRACKPOINT_SENSITIVITY 1.0
 #    endif
 
+// While the Nav layer is held, stick motion scrolls instead: this many
+// counts of motion per wheel step. Lower = faster scrolling.
+#    ifndef TRACKPOINT_SCROLL_DIVISOR
+#        define TRACKPOINT_SCROLL_DIVISOR 8
+#    endif
+
 #    ifdef OLED_ENABLE
 // oled.c: lets the OLED face follow the trackpoint with its eyes.
 void miryoku_hud_pointer(int16_t x, int16_t y);
@@ -81,6 +88,20 @@ void miryoku_hud_pointer(int16_t x, int16_t y);
 
 report_mouse_t pointing_device_task_user(report_mouse_t mouse_report) {
     trackpoint_drift_detection(&mouse_report);
+
+    // Remainders carry over between reports so slow pushes still scroll.
+    static int16_t scroll_acc_x, scroll_acc_y;
+    if (layer_state_is(U_NAV)) {
+        scroll_acc_x += mouse_report.x;
+        scroll_acc_y += mouse_report.y;
+        mouse_report.h = scroll_acc_x / TRACKPOINT_SCROLL_DIVISOR;
+        mouse_report.v = -scroll_acc_y / TRACKPOINT_SCROLL_DIVISOR;
+        scroll_acc_x -= mouse_report.h * TRACKPOINT_SCROLL_DIVISOR;
+        scroll_acc_y += mouse_report.v * TRACKPOINT_SCROLL_DIVISOR;
+        mouse_report.x = mouse_report.y = 0;
+        return mouse_report;
+    }
+    scroll_acc_x = scroll_acc_y = 0;
 
     if (TRACKPOINT_SENSITIVITY != 1) {
         mouse_report.x = (mouse_xy_report_t)CONSTRAIN_HID_XY((int32_t)(mouse_report.x * TRACKPOINT_SENSITIVITY));

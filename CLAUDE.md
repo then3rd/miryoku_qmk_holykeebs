@@ -83,7 +83,8 @@ userspace but not the split ones):
 - **`pointing.c`** (new) — the trackpoint port: drift-correction logic
   adapted from Holykeebs' own `trackpoint.c`, feeding real cursor motion
   through `pointing_device_task_user()` into Miryoku's existing `U_MOUSE`
-  layer.
+  layer. While `U_NAV` is held, stick motion becomes wheel scroll instead
+  (`TRACKPOINT_SCROLL_DIVISOR` counts per step, remainder carried over).
 - **`fw_sync.c`/`fw_sync.h`** (new) — updates the left half over TRRS: the
   master streams its own flash image over the `FW_SYNC` user RPC when the
   halves' CRCs differ (protocol in the file's header comment). Hooked in

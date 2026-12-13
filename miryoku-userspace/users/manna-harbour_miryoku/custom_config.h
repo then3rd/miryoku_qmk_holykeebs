@@ -35,6 +35,9 @@
 // pointing.c: multiplier on the raw trackpoint deltas (default 1.0).
 #define TRACKPOINT_SENSITIVITY 2.0
 
+// pointing.c: hold Nav to scroll with the stick; counts per wheel step.
+#define TRACKPOINT_SCROLL_DIVISOR 8
+
 // Split transport: on the Sea-Picro/holykeebs Corne the TRRS data line is
 // GP1. Without this the promicro-RP2040 default (GP0) is used, which is this
 // board's WS2812 RGB pin — the halves never talk.
